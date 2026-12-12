@@ -1,0 +1,85 @@
+# 巅峰飞驰 · APEX RALLY
+
+[在线开赛](https://v1xingyue.github.io/fc-game/) · [单文件离线版](https://v1xingyue.github.io/fc-game/Apex-Rally.html)
+
+用支持 WebGL 2 的浏览器打开游戏，点击「开始比赛」。推荐横屏，戴耳机游玩。离线版请右键链接选择「链接另存为」，下载后用浏览器打开 HTML，所有资源均已内嵌。手机文件管理器的预览功能可能禁用脚本。
+
+## 雪岭天路
+
+SS 01 是一条 15.80 公里的单人砂石计时赛道，包含 44 个弯道、3 座桥、4 条隧道和 9 处飞跃。倒计时期间按住油门。数字 2 比 3 更急，入弯前先收油或刹车。车头有循迹辅助，转向控制弯道走线，冲上路肩会减速。最快成绩保存在当前浏览器本地，清理站点数据或变更文件位置可能重置成绩。旧版 4.20 公里纪录保留在原存储键，不与长赛道混排。
+
+| 起点里程 | 区段 | 驾驶提示 |
+| --- | --- | --- |
+| 0 km | 雪岭天路 | 雨天入弯提前收油，弯中用短促手刹积攒能量 |
+| 4.20 km | 赤峡林海 | 过区段门后，在红色桁架桥上释放超增压 |
+| 8.20 km | 云端冰脊 | 风雪过桥后注意急弯，过坡顶保持车身稳定 |
+| 12.10 km | 落日长坡 | 利用出弯直线和最后 276 米冲刺 |
+
+| 操作 | 键盘 |
+| --- | --- |
+| 加速、刹车、左右转向 | WASD 或方向键 |
+| 手刹漂移 | 空格 |
+| 满格释放超增压 | Shift 或点击能量条 |
+| 下一首配乐 | N |
+| 追尾、引擎盖、驾驶舱 | C |
+| 暂停、继续 | Esc / P |
+| 重新发车 | R |
+| 循环切换动态天气、夕阳、雷雨、风雪 | T |
+| 单独开关配乐 | B |
+| 全部静音 | M |
+| 开始、跳过开场 | Enter |
+
+触屏左侧控制方向，右侧控制手刹、刹车和油门。点击右上角相机切换视角。
+
+默认天气随里程变化。发车后山谷起雨，隧道内雨停，云端冰脊有持续风雪，最后一公里放晴。也可以点主菜单左下角或暂停面板里的天气名称。固定天气下，雨雪同样会降低抓地力。各天气共用个人最佳成绩。
+
+按住转向键，短按空格，松手刹并小幅反打。速度超过约 40 km/h、轮胎接地且车身产生侧滑后开始计入充能。能量按有效漂移距离和角度累积。满格后在直道按 Shift 或点右下角能量条，持续增压 3 秒。提前按下时最多等待 1.75 秒，超时不扣能量。刹车、手刹、碰撞或驶上路肩会提前结束增压。车速超过 108 km/h 且横向速度超过 8 m/s 时，侧撞边界可能触发翻滚。镜头会临时切回车外，约 1.55 秒后恢复驾驶。最后 60 米和腾空时不触发翻滚。
+
+## 本地开发
+
+使用 Node.js 24 和 pnpm 12。
+
+```sh
+pnpm install
+pnpm dev --host 127.0.0.1 --port 5173
+```
+
+构建网页后再输出独立离线文件。
+
+```sh
+pnpm build
+node scripts/portable.mjs
+```
+
+网页入口位于 dist/index.html，需用 HTTP 服务打开。独立离线入口为 dist/Apex-Rally.html，可双击运行。
+
+## 部署
+
+推送到 `main` 后，[GitHub Actions](https://github.com/v1xingyue/fc-game/actions/workflows/pages.yml) 会安装锁定版本的依赖，进行类型检查，构建网页和单文件离线版，再将 `dist/` 发布到 GitHub Pages。也可以在 Actions 中手动运行部署。
+
+## 测试
+
+安装 Playwright 对应的 Chromium 后，在本地开发服务器运行时执行以下命令。第一个脚本在浏览器里用加速模拟推进赛段，检查成绩、重开和记录持久化。第二个脚本检查天气、音频、漂移和翻滚恢复。第三个脚本验证切歌、漂移充能、键盘和触屏增压以及刹车中断。第四个脚本测试离线版触摸输入。第五个脚本在断网环境下验证单文件版的曲目切换和暂停恢复。
+
+```sh
+pnpm exec playwright install chromium
+node scripts/stage.mjs
+node scripts/effects.mjs
+node scripts/boost.mjs
+node scripts/look.mjs touch offline
+node scripts/offline-music.mjs
+```
+
+## 资源与范围
+
+游戏通过 React Three Fiber 和 Three.js 实时渲染，车模、地形、路面和粒子由代码生成。封面和山景由图像生成工具制作。引擎、换挡、风雨、碰撞和轮胎声由 Web Audio 合成。路书只显示图标和文字，不含语音。标题字体 Ma Shan Zheng 的许可证见 public/title-license.txt，数字字体 Barlow Condensed 的许可证见 public/barlow-license.txt。
+
+公开版默认播放《红线脉冲》，按 N 可切换到《越过风口》。所有音乐均从游戏文件加载。
+
+本地可选曲目《永远不回头》不随仓库分发。如有可用的[合唱版录音](https://music.163.com/song?id=187938)（约 5 分 07 秒），可将文件放到 `public/never-look-back.mp3`，重启开发服务器或重新构建，游戏会将其设为首曲。该文件已被 Git 忽略，但本机构建的网页和离线 HTML 都会包含它。公开分享这类构建产物前请确认分发授权。
+
+原创配乐《红线脉冲》使用 168 BPM 的电子节拍与合成器。运行 `node scripts/redline.cjs` 可通过 FFmpeg 重新生成 public/redline.mp3。
+
+原创配乐《越过风口》和冲线尾声已渲染为 public/over-the-pass.mp3 与 public/arrival.mp3。编曲脚本为 scripts/score.cjs。若要重新渲染，另备 FFmpeg、js-synthesizer 1.13 和 S. Christian Collins 的 [GeneralUser GS 音色库](https://github.com/mrbumpy409/GeneralUser-GS)，运行 `node scripts/score.cjs /path/to/GeneralUser-GS.sf2`。正常游玩和打包无需这些额外依赖。
+
+当前为单赛段街机版，采用沿赛道的简化动力学和预设翻滚动作。没有联网排名或渐进式车损。未使用《飞驰人生 3》的电影画面或演员录音。
