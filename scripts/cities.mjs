@@ -4,6 +4,7 @@ import {stages,recordKey} from '../src/stages.ts'
 
 const offline=process.argv.includes('offline')
 const snap=process.argv.includes('snap')
+const compare=process.argv.includes('--compare')&&!offline
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 try{
  const page=await browser.newPage({viewport:{width:1100,height:680}})
@@ -14,12 +15,16 @@ try{
  const url=offline?new URL('../dist/Apex-Rally.html',import.meta.url).href:'http://127.0.0.1:5173'
  if(offline)await page.context().setOffline(true)
  await page.goto(url,{waitUntil:'networkidle'})
- const picker=page.getByRole('dialog',{name:'选择赛道'})
- const stageChoice=page.getByRole('button',{name:/选择赛道，当前/})
+ const picker=page.getByRole('dialog',{name:'选择地图'})
+ const stageChoice=page.getByRole('button',{name:'选择地图',exact:true})
+ const lastStage=page.locator('.stage-name')
  const best=page.locator('.best strong')
- const cityViews=[33,1190,1030,1290,42]
- for(const [i,stage] of stages.slice(1).entries()){
-  await press('ArrowDown','ArrowDown','Enter')
+ await page.evaluate(()=>localStorage.setItem('apex-stage-beijing','87'))
+ const cityViews=[4060,3840,4140,3900,13880,4390]
+ const courses=stages.slice(1)
+ if(compare)courses.push(stages[0])
+ for(const [i,stage] of courses.entries()){
+  await press('ArrowRight','Enter')
   await picker.waitFor()
   await press('ArrowRight')
   assert.match(await page.locator('button:focus').textContent(),new RegExp(stage.city))
@@ -39,9 +44,6 @@ try{
   }
   if(snap&&i===3)await page.screenshot({path:'/tmp/apex-cities-picker.jpg',animations:'disabled'})
   await press(i%2?'Space':'Enter')
-  assert.match(await stageChoice.textContent(),new RegExp(stage.name))
-  assert.equal(await best.textContent(),'--:--.---')
-  await press('ArrowUp','ArrowUp','Enter')
   await page.getByRole('button',{name:'跳过开场'}).waitFor()
   await page.getByRole('heading',{name:stage.name}).waitFor()
   await press('Enter')
@@ -65,7 +67,7 @@ try{
     car.d=0;car.elapsed=0;car.v=9
     useGame.setState({phase:'race'})
     let count=0
-    while(useGame.getState().phase==='race'&&count++<43000){
+    while(useGame.getState().phase==='race'&&count++<60000){
      keys.clear();keys.add('up')
      const turn=(road.heading(car.d+12)-road.heading(car.d+4))/8
      const correction=turn*car.v**2*.43-car.x*3-car.side*.93
@@ -78,6 +80,7 @@ try{
     for(let i=0;i<465;i++)step(.01)
     return {stage:useGame.getState().stage.id,elapsed:car.time,distance:car.d,phase:useGame.getState().phase}
    })
+   console.log(stage.name,finish.elapsed.toFixed(2)+' s')
    assert.equal(finish.stage,stage.id)
    assert.equal(finish.phase,'results',JSON.stringify(finish))
    assert(finish.elapsed>0&&finish.distance>=stage.road.length)
@@ -90,12 +93,13 @@ try{
    await press('Escape','ArrowDown','ArrowDown','ArrowDown','Enter')
   }
   await stageChoice.waitFor()
-  assert.match(await stageChoice.textContent(),new RegExp(stage.name))
-  assert.equal(await page.evaluate(()=>localStorage.getItem('apex-ss01-15800')),null)
+  assert.match(await lastStage.textContent(),new RegExp(stage.name))
+  if(stage.cityStyle)assert.equal(await page.evaluate(()=>localStorage.getItem('apex-ss01-15800')),null)
   console.log('PASS',stage.city,stage.name)
  }
+ assert.equal(await page.evaluate(()=>localStorage.getItem('apex-stage-beijing')),'87')
  await page.reload({waitUntil:'networkidle'})
- assert.match(await stageChoice.textContent(),/深湾梧桐/)
+ assert.match(await lastStage.textContent(),new RegExp(courses.at(-1).name))
  if(!offline)assert.notEqual(await best.textContent(),'--:--.---')
  assert.deepEqual(errors,[])
 }finally{await browser.close()}

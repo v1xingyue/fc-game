@@ -3,7 +3,7 @@ import {execFileSync} from 'node:child_process'
 import {readFileSync,existsSync} from 'node:fs'
 import {join} from 'node:path'
 
-for(const name of ['apex-rally-dev','threejs-game-dev','ui-ux-pro-max','apex-rally-test','apex-rally-pages']){
+for(const name of ['apex-rally-dev','apex-rally-views','threejs-game-dev','ui-ux-pro-max','apex-rally-test','apex-rally-pages']){
  const dir=join('.agents','skills',name)
  const skill=readFileSync(join(dir,'SKILL.md'),'utf8').replaceAll('\r\n','\n')
  const ui=readFileSync(join(dir,'agents','openai.yaml'),'utf8')

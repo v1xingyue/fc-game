@@ -15,7 +15,7 @@ try{
  const offline=process.argv.includes('offline')
  if(offline)await p.context().setOffline(true)
  await p.goto(offline?new URL('../dist/Apex-Rally.html',import.meta.url).href:'http://127.0.0.1:5173',{waitUntil:'networkidle'})
- await selected('开始比赛')
+ await selected('快速开始')
  await snap('home')
  await press('ArrowUp','ArrowRight','ArrowRight','Enter')
  assert.equal(await p.locator('button:focus').getAttribute('aria-label'),'开启声音')
@@ -24,8 +24,8 @@ try{
  await press('Enter')
  assert.notEqual(await p.locator('button:focus').innerText(),weather)
  await press('ArrowUp')
- await selected('开始比赛')
- await press('ArrowRight','Enter')
+ await selected('快速开始')
+ await press('ArrowRight','ArrowRight','Enter')
  await selected('赤峰')
  await p.locator('.studio canvas').waitFor()
  await snap('07')
@@ -40,9 +40,14 @@ try{
  await selected('车库')
  await p.reload({waitUntil:'networkidle'})
  assert.match(await p.locator('.menu-help').innerText(),/极光/)
+ await p.setViewportSize({width:320,height:568})
+ assert(await p.locator('.actions button').evaluateAll(buttons=>buttons.every(button=>{
+  const {left,right}=button.getBoundingClientRect()
+  return left>=0&&right<=innerWidth
+ })), 'home actions fit on a 320 px screen')
  await p.setViewportSize({width:375,height:812})
  await snap('mobile')
- await press('ArrowRight','Enter')
+ await press('ArrowRight','ArrowRight','Enter')
  await selected('极光')
  await snap('phonecar')
  await press('Escape','ArrowRight','Space')
@@ -53,7 +58,9 @@ try{
  await press('Enter')
  await selected('操作指南')
  await p.setViewportSize({width:1080,height:680})
- await press('ArrowRight','Space')
+ await press('ArrowRight','ArrowRight','Space')
+ await selected('山地')
+ await press('Space')
  await p.getByText('跳过开场').waitFor()
  await press('Enter')
  await p.locator('.race').waitFor()
@@ -99,7 +106,7 @@ try{
  await press('ArrowUp','ArrowUp','Space')
  await p.locator('.race').waitFor()
  await press('Escape','ArrowDown','ArrowDown','ArrowDown','Enter')
- await selected('开始比赛')
+ await selected('快速开始')
  if(!offline){
   await p.evaluate(async()=>{
    const game=await import(performance.getEntriesByType('resource').find(e=>e.name.includes('/src/game.ts')).name)
@@ -107,8 +114,20 @@ try{
   })
   await selected('重新发车')
   await press('ArrowDown','Space')
-  await selected('开始比赛')
+  await selected('快速开始')
  }
+ // Force the last random slot to prove Quick Start takes a different map.
+ await p.evaluate(()=>{
+  const random=Math.random
+  Math.random=()=>{
+   Math.random=random
+   return .9999
+  }
+ })
+ await press('Enter')
+ await p.getByText('按住油门准备发车').waitFor()
+ assert.match(await p.locator('.chrono').textContent(),/深圳湾科技区/)
+ assert.equal(await p.getByText('跳过开场').count(),0)
  assert.deepEqual(errors,[])
  console.log('PASS keyboard navigation and garage')
 }finally{await browser.close()}

@@ -47,6 +47,14 @@ test('city stages have independent records, continuous geometry and usable road 
  for(const stage of stages.slice(1)){
   const {road}=stage
   assert.equal(stageById(stage.id),stage)
+  assert.equal(road.length,15000,stage.name)
+  assert.notEqual(recordKey(stage),'apex-stage-'+stage.id,'keep legacy sprint records separate')
+  assert.equal(road.sectors.length,4)
+  assert(road.turns.length>=35,stage.name)
+  for(const [index,sector] of road.sectors.entries()){
+   assert.equal(road.sectorAt(sector.at),index)
+   if(index)assert.equal(road.sectorAt(sector.at-.01),index-1)
+  }
   let prior=road.point(0), min=prior.y,max=prior.y,maxGrade=0
   for(let d=1;d<=road.length+100;d++){
    const next=road.point(d)

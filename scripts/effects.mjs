@@ -1,3 +1,4 @@
+import {selectSnowRidge} from './select-stage.mjs'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const b=await chromium.launch({args:['--enable-unsafe-swiftshader']})
@@ -11,7 +12,7 @@ try{
  await shot('home2')
  await p.getByText('动态天气').click()
  await p.getByText('夕阳').click()
- await p.getByText('开始比赛').click()
+ await selectSnowRidge(p)
  await p.getByText('跳过开场').click()
  await p.waitForTimeout(950)
  await shot('wxgrid')

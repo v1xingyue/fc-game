@@ -4,7 +4,8 @@ import * as T from 'three'
 import {car,step,useGame,clamp} from './game'
 import type {Road} from './route'
 import type {Stage} from './stages'
-import {buildTrack,cityPanorama,paint} from './terrain'
+import {buildTrack,paint} from './terrain'
+import {cityPanorama} from './cityMaterials'
 import {createFleet,makeShadow} from './car'
 import {weather as w} from './climate'
 import {climateUniforms,sceneEffects,skyColor} from './effects'
@@ -89,7 +90,7 @@ function Scene({course}:{course:Stage}){
  const map=useLoader(T.TextureLoader,'./sky.png')
  const stage=useMemo(()=>{
   map.colorSpace=T.SRGBColorSpace
-  const panorama=course.cityStyle?cityPanorama(course.cityStyle):map
+  const panorama=course.cityStyle?cityPanorama(course.cityStyle,map.image,paint):map
   const env=panorama.clone();env.mapping=T.EquirectangularReflectionMapping;env.needsUpdate=true
   const world=buildTrack(panorama,course),racers=createFleet(env),sky=makeSky(panorama),shadow=makeShadow(),dust=dustSystem(course.road)
   const root=new T.Group(),effects=sceneEffects(course.road)
@@ -128,7 +129,7 @@ function Scene({course}:{course:Stage}){
   fill.intensity=inTunnel?.63:1.7-.42*w.fog+w.flash*.86
   fill.color.setRGB(1-w.fog*.52,.87-.21*w.fog,.85+w.fog*.1)
   for(const piece of world.children){
-   const offset=Number(piece.name)-c.d;piece.visible=offset<(course.cityStyle?670:350)&&offset> -300
+   const offset=Number(piece.name)-c.d;piece.visible=offset<(course.cityStyle?540:350)&&offset> -300
   }
   const shake=(Math.random()-.5)*(c.shake+c.v*.00073)
   body.position.set(p.x,p.y+c.air+shake*.38+c.compression,p.z)
@@ -183,8 +184,8 @@ function Scene({course}:{course:Stage}){
    const dist=7.28+c.v*.018+c.surge*.42+(mobile?1.7:0)+Math.sin(c.rolling*Math.PI)*2.9
    const aim=9+c.v*.095
    const home=point(c.d,clamp(c.x-c.drift*1.4,-4.4,4.4))
-   const y=Math.sin(pitch)*dist
-   cam.position.set(home.x-Math.sin(a)*dist,p.y+2.98+c.v*.011+shake+c.air*.6-y*.53,home.z+Math.cos(a)*dist)
+   const y=course.cityStyle?p.y-course.road.elevation(c.d-dist):Math.sin(pitch)*dist*.53
+   cam.position.set(home.x-Math.sin(a)*dist,p.y+2.98+c.v*.011+shake+c.air*.6-y,home.z+Math.cos(a)*dist)
    const focus=point(c.d+aim,c.x*.94)
    target.set(focus.x,focus.y+.24+c.air*.48+shake*.37+Math.sin(c.rolling*Math.PI)*1.56,focus.z)
   }else{

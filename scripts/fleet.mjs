@@ -1,3 +1,4 @@
+import {selectSnowRidge} from './select-stage.mjs'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {vehicles,vehicleByNumber} from '../src/vehicles.ts'
@@ -20,7 +21,7 @@ try{
   await page.screenshot({path:'/tmp/fc-'+label+'.jpg',quality:90})
  }
  const buttons=page.locator('.picker button')
- await press('ArrowRight','Enter')
+ await press('ArrowRight','ArrowRight','Enter')
  assert.equal(await buttons.count(),vehicles.length)
  await page.locator('.studio canvas').waitFor()
  for(const v of vehicles){
@@ -41,7 +42,7 @@ try{
   await press('Enter')
   await buttons.filter({hasText:v.name}).tap()
   assert.equal(await page.evaluate(()=>localStorage.getItem('apex-vehicle')),v.number)
-  await page.getByText('开始比赛').click()
+  await selectSnowRidge(page)
   await page.getByText('跳过开场').click()
   await page.locator('.stage-map').waitFor()
   await snap('race-'+v.number)
@@ -49,7 +50,7 @@ try{
   assert.equal(await page.locator('#hood stop').nth(1).getAttribute('stop-color'),v.paint)
   await press('c')
   assert.equal(await page.locator('.wheel text').textContent(),'#'+v.number)
-  await press('c','Escape','ArrowDown','ArrowDown','ArrowDown','Enter','ArrowRight')
+  await press('c','Escape','ArrowDown','ArrowDown','ArrowDown','Enter','ArrowRight','ArrowRight')
   console.log('PASS',v.number,v.name)
  }
  await page.reload({waitUntil:'networkidle'})

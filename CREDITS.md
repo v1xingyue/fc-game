@@ -9,6 +9,8 @@
 | 文件或内容 | 来源与制作方式 |
 | --- | --- |
 | 赛车、地形、道路和天气 | 项目代码实时生成，见 src/car.ts、src/terrain.ts、src/road.ts 和 src/effects.ts |
+| 五城街景与远景 | src/cityscape.ts、src/cityMaterials.ts 程序化生成，云层取自 public/sky.png |
+| docs/start-grid.jpg、docs/stages/ | scripts/stage-views.mjs 在游戏中实机截图 |
 | public/rush.png、public/sky.png | 使用图像生成工具制作的封面与山景 |
 | public/redline.mp3 | 《红线脉冲》，由 scripts/redline.cjs 合成 |
 | public/over-the-pass.mp3、public/arrival.mp3 | 《越过风口》及冲线尾声，编曲见 scripts/score.cjs |

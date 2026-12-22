@@ -1,3 +1,4 @@
+import {selectSnowRidge} from './select-stage.mjs'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const b=await chromium.launch({args:['--enable-unsafe-swiftshader']})
@@ -11,7 +12,7 @@ await page.goto('http://127.0.0.1:5173',{waitUntil:'networkidle'})
 const snap=async n=>{await page.waitForTimeout(450);await page.screenshot({path:'/tmp/apex-'+n+'.jpg',quality:88})}
 await page.getByText('操作指南').click()
 await page.getByText('知道了').click()
-await page.getByText('开始比赛').click()
+await selectSnowRidge(page)
 await page.getByText('跳过开场').waitFor()
 await snap('intro')
 await page.getByText('跳过开场').click()

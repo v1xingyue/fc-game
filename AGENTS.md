@@ -18,10 +18,11 @@
 
 ## 赛道编辑
 
+- 赛道视图按 [`$apex-rally-views`](.agents/skills/apex-rally-views/SKILL.md) 对照 SS 01 验收。执行 `node scripts/stage-views.mjs` 复拍同车同机位，查看发车构图、路面、地标、弯道、桥隧和终点。
 - 在 src/stages.ts 为城市赛道定义稳定 ID、区段、桥隧、动态天气和高程控制点。src/route.ts 生成路书及沿路坐标，供驾驶、碰撞、特效、渲染和小地图共用。保持弯道和事件有序，检查终点后的相机采样余量。
-- 城市建筑、地标和路侧坡面在 src/cityscape.ts。为标志性建筑留足视距，避免在弯心内侧布置遮挡车道的地形或建筑。地形沿里程分块，复用实例化网格。
+- 城市建筑、地标和路侧坡面在 src/cityscape.ts，路面、立面和远景材质在 src/cityMaterials.ts。为标志性建筑留足视距，避免在弯心内侧布置遮挡车道的地形或建筑。地形沿里程分块，复用实例化网格。
 - 高程剖面显示最高与最低点之差。修改坡度后检查高速下坡制动、贴地镜头、桥隧过渡和盲弯路书。
-- `apex-stage` 记录选图。`recordKey` 按赛道 ID 隔离成绩，SS 01 继续读取 `apex-ss01-15800`。用 `npm test` 核对路线约束，用 `node scripts/cities.mjs` 验证键盘选图及逐条完赛。
+- `apex-stage` 记录选图。`recordKey` 按城市赛道 ID 和长度隔离成绩，SS 01 继续读取 `apex-ss01-15800`。用 `npm test` 核对路线约束，用 `node scripts/cities.mjs` 验证键盘选图及逐条完赛。附加 `--compare` 会用同一控制器跑 SS 01，便于对比节奏。
 
 ### SS 01 路线
 

@@ -94,6 +94,13 @@ function TrackSwitch(){
   <span>{songs[track]}</span><SkipForward size={15} fill="currentColor"/>
  </button>
 }
+function startOnStage(stage:Stage,skipIntro=false){
+ chooseStage(stage)
+ start(skipIntro)
+}
+function quickStart(){
+ startOnStage(stages[Math.floor(Math.random()*stages.length)],true)
+}
 function MainMenu(){
  const {best,vehicle,stage}=useGame()
  return <div className="home" data-menu>
@@ -104,17 +111,16 @@ function MainMenu(){
    <svg viewBox="0 0 600 49" preserveAspectRatio="none" aria-hidden><path fill="#ff5017" d="M6 33 69 22 40 23 210 11 172 11 422 5 364 7 595 9 541 11 600 14 299 24 380 24 78 39 135 32 13 45 41 36 0 39ZM27 25 203 7 74 21zM184 38 370 27 289 34z"/></svg>
   </div>
   <div className="actions" data-row>
-   <button data-default className="primary" onClick={()=>start()}><Flag/>开始比赛<ChevronsRight/></button>
+   <button data-default className="primary" onClick={quickStart}><Flag/>快速开始<ChevronsRight/></button>
+   <button className="secondary" onClick={()=>useGame.setState({stagePicker:true})}><Route/>选择地图</button>
    <button className="secondary" onClick={()=>useGame.setState({garage:true})}><Warehouse/>车库</button>
    <button className="secondary" onClick={()=>useGame.setState({guide:true})}><Gamepad2/>操作指南</button>
   </div>
   <div className="menu-help"><b>#{vehicle.number}　{vehicle.name}</b>　 ↑ ↓ ← → 选择　 Enter / 空格 确认</div>
  </main>
  <footer><div className="stage">
+ <div className="stage-name"><b>{stage.code}</b>{stage.name}</div>
  <div className="info"><span><Route/>{(stage.road.length/1000).toFixed(2)} KM</span><i/><span><MountainSnow/>{stage.cityStyle?'铺装路面':'砂石路面'}</span><i/><WeatherSwitch/></div>
- <button className="stage-name stage-choice" onClick={()=>useGame.setState({stagePicker:true})} aria-label={`选择赛道，当前 ${stage.name}`}>
-  <b>{stage.code}</b>{stage.name}<ChevronRight size={18}/>
- </button>
  </div><div className="best"><span><Trophy/>个人最佳</span><strong>{best?clock(best):'--:--.---'}</strong></div></footer>
  </div>
 }
@@ -123,8 +129,8 @@ function StagePicker(){
  const stage=useGame(s=>s.stage)
  const [preview,setPreview]=useState(stage)
  return <div className="shade stage-picker-shade">
-  <section className="stage-picker" role="dialog" aria-label="选择赛道" aria-modal="true">
-   <div className="row course-heading"><h2>选择赛道</h2><Icon label="关闭赛道选择" action={closeStages}><X/></Icon></div>
+  <section className="stage-picker" role="dialog" aria-label="选择地图" aria-modal="true">
+   <div className="row course-heading"><h2>选择地图</h2><Icon label="关闭地图选择" action={closeStages}><X/></Icon></div>
    <div className="course-preview" aria-live="polite">
     <div className="course-copy">
      <span style={{color:preview.accent}}>{preview.code} · {preview.city}</span>
@@ -136,11 +142,11 @@ function StagePicker(){
    </div>
    <div className="course-tabs" data-row>
     {stages.map(option=><button key={option.id} data-default={option===stage?'':undefined}
-     aria-pressed={option===stage} onFocus={()=>setPreview(option)} onClick={()=>chooseStage(option)}>
+     aria-pressed={option===stage} onFocus={()=>setPreview(option)} onClick={()=>startOnStage(option)}>
      <b>{option.code}</b>{option.city}
     </button>)}
    </div>
-   <p className="course-help">← → 预览　 Enter / 空格 选用　 Esc 返回</p>
+   <p className="course-help">← → 预览　 Enter / 空格 开始　 Esc 返回</p>
   </section>
  </div>
 }

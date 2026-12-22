@@ -1,3 +1,4 @@
+import {selectSnowRidge} from './select-stage.mjs'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import catalog from './catalog.mjs'
@@ -23,7 +24,7 @@ try{
  for(const credit of ['APEX RALLY','@react-three/fiber@','three@','react-dom@','SIL OPEN FONT LICENSE'])assert(notices.includes(credit),credit)
  await p.getByText(first.title,{exact:true}).waitFor()
  await p.screenshot({path:'/tmp/apex-classic.jpg',quality:85})
- await p.getByText('开始比赛').tap()
+ await selectSnowRidge(p,'tap')
  await p.waitForFunction(v=>Math.floor(window.streams[0]?.buffer.duration)===v,seconds[first.file])
  await p.getByText('跳过开场').waitFor()
  const info=await p.evaluate(()=>{

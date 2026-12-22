@@ -1,3 +1,4 @@
+import {selectSnowRidge} from './select-stage.mjs'
 import { chromium } from 'playwright'
 const b=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 const p=await b.newPage({hasTouch:process.argv.includes('touch'),viewport:{width:1440,height:900}})
@@ -7,7 +8,7 @@ await p.goto(process.argv.includes('offline')?new URL('../dist/Apex-Rally.html',
 const snap=async n=>p.screenshot({path:'/tmp/apex-'+n+'.jpg',quality:90})
 await snap('menu')
 if(process.argv.includes('race')){
- await p.getByText('开始比赛').click()
+ await selectSnowRidge(p)
  await p.waitForTimeout(1800)
  await snap('start')
  await p.keyboard.press('Enter')
@@ -26,7 +27,7 @@ if(process.argv.includes('race')){
  await p.setViewportSize({width:393,height:852})
  await snap('mobile')
  if(process.argv.includes('touch')){
-  await p.getByText('开始比赛').tap()
+  await selectSnowRidge(p,'tap')
   await p.getByText('跳过开场').tap()
   await p.locator('.touch').waitFor()
   await p.waitForTimeout(700)

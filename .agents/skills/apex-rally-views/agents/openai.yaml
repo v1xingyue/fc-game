@@ -1,0 +1,4 @@
+interface:
+  display_name: "巅峰飞驰赛道视图标准"
+  short_description: "对照雪岭天路复拍赛道，检查发车构图、地图、驾驶视野与场景细节"
+  default_prompt: "使用 $apex-rally-views 对照雪岭天路检查五城赛道，修复遮挡和穿模并按同一机位复拍。"

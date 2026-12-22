@@ -1,3 +1,4 @@
+import {selectSnowRidge} from './select-stage.mjs'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
@@ -7,7 +8,7 @@ try{
  p.on('pageerror',e=>errors.push(e.message))
  p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
  await p.goto('http://127.0.0.1:5173',{waitUntil:'networkidle'})
- await p.getByText('开始比赛').click()
+ await selectSnowRidge(p)
  await p.getByText('跳过开场').click()
  await p.evaluate(async()=>{
   const load=async f=>import(performance.getEntriesByType('resource').find(e=>e.name.includes('/src/'+f+'.ts')).name)
