@@ -50,9 +50,11 @@
 
 - Vite 使用相对路径，兼容 GitHub Pages 项目子路径。离线版由 scripts/portable.mjs 将资源嵌入 dist/Apex-Rally.html。每次重建网页后需重新生成离线版。public 下的本地可选录音可能被打包，公开发布前核对授权。
 - 修改源码使用 main 或功能分支。向 main 提 PR 会运行检查。推送到 main 或手动运行 main 的 [工作流](.github/workflows/pages.yml) 会在检查通过后同步产物到 gh-pages 根目录。发布时会清理旧产物，不要在该分支维护源码。
-- 发布排查依次检查构建、浏览器测试、产物同步、Pages 构建和线上 [version.txt](https://v1xingyue.github.io/fc-game/version.txt)。版本文件应匹配触发构建的源码提交。gh-pages 自己的提交哈希不同。分叉仓库部署前需相应调整站点地址、工作流校验 URL 与 Pages 来源。
+- 发布排查依次检查构建、浏览器测试、产物同步、Pages 构建和线上 [version.txt](https://v1xingyue.github.io/fc-game/version.txt)。版本文件应匹配触发构建的源码提交。gh-pages 自己的提交哈希不同。Fork 默认只执行检查。独立发布前需按 [CONTRIBUTING.md](CONTRIBUTING.md) 配置发布分支、Pages 来源和 DEPLOY_PAGES 变量。工作流自动读取本站网址。
 
 ## 后续开发路线建议
+
+社区任务和验收场景见 [ROADMAP.md](ROADMAP.md)。更新资源时同步维护 [CREDITS.md](CREDITS.md)，检查网页 NOTICES.txt 和离线 HTML 的 notices 模板。
 
 以下是按依赖关系排列的候选方向，具体迭代以用户任务为准。
 

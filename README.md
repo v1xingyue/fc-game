@@ -1,8 +1,20 @@
 # 巅峰飞驰 · APEX RALLY
 
-[在线开赛](https://v1xingyue.github.io/fc-game/) · [单文件离线版](https://v1xingyue.github.io/fc-game/Apex-Rally.html)
+一款可在浏览器运行的 3D 山地拉力计时游戏。驾驶 07 号「赤峰」或 23 号「极光」，在 15.80 公里的雪岭天路穿过峡谷、冰脊和隧道。支持键盘、触屏和断网游玩。
+
+[在线开赛](https://v1xingyue.github.io/fc-game/) · [单文件离线版](https://v1xingyue.github.io/fc-game/Apex-Rally.html) · [参与开发](CONTRIBUTING.md) · [路线图](ROADMAP.md) · [反馈问题](https://github.com/v1xingyue/fc-game/issues/new/choose) · [资源署名](CREDITS.md)
+
+[![GitHub Actions](https://github.com/v1xingyue/fc-game/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/v1xingyue/fc-game/actions/workflows/pages.yml)
+
+![极光在雪岭天路发车区准备起跑](docs/start-grid.jpg)
 
 用支持 WebGL 2 的浏览器打开游戏，按 Enter 或空格开始比赛。推荐横屏，戴耳机游玩。离线版请右键链接选择「链接另存为」，下载后用浏览器打开 HTML，所有资源均已内嵌。手机文件管理器的预览功能可能禁用脚本。
+
+## 加入项目
+
+- **玩家**可以提交复现步骤、手柄或键盘布局建议，以及设备适配反馈。请在报告中附上[线上版本号](https://v1xingyue.github.io/fc-game/version.txt)。
+- **开发者**可以从[入门任务](ROADMAP.md)挑选一项，按[贡献指南](CONTRIBUTING.md)提交 PR。普通开发只需要 Git、Node.js 和浏览器，Codex 可选。
+- **美术和音乐创作者**可以参与车身涂装、环境和音效设计。提交前请说明素材来源和许可，参见[资源清单](CREDITS.md)。
 
 ## 一键启动与 Codex 开发
 
@@ -41,6 +53,8 @@ Three.js 技能包含 13 份项目参考。UI 检索使用仓库里的 Python 3 
 主菜单默认选中「开始比赛」。按 → 选中「车库」，按 Enter 或空格进入。用 ← → 预览旋转的 3D 赛车，确认后保存选择并返回主菜单，按 Esc 放弃预览。07 号「赤峰」为白橙四门拉力赛车，23 号「极光」为蓝绿宽体双门轿跑。两车共用驾驶参数和赛段纪录。
 
 菜单用 ↑ ↓ 切换行，← → 切换同行按钮，Enter 或空格确认。Esc 关闭弹窗，暂停时按 Esc 继续。操作指南在小屏幕上可用 ↑ ↓ 翻页。
+
+![车库中展示的 23 号极光](docs/garage.jpg)
 
 ## 雪岭天路
 
@@ -86,8 +100,7 @@ pnpm dev --host 127.0.0.1 --port 5173
 构建网页后再输出独立离线文件。
 
 ```sh
-pnpm build
-node scripts/portable.mjs
+npm run build:offline
 ```
 
 网页入口位于 dist/index.html，需用 HTTP 服务打开。独立离线入口为 dist/Apex-Rally.html，可双击运行。
@@ -96,9 +109,11 @@ node scripts/portable.mjs
 
 向 `main` 提交 PR 或推送代码时，[GitHub Actions](https://github.com/v1xingyue/fc-game/actions/workflows/pages.yml) 会检查类型，构建网页和单文件离线版，并用 Chromium 测试漂移、超增压、触屏操作和离线音乐播放。
 
-PR 只运行检查。推送到 `main` 或在 Actions 中选择 `main` 手动运行时，全部检查通过后，工作流将 `dist/` 同步到 `gh-pages` 分支根目录并请求构建。[GitHub Pages](https://v1xingyue.github.io/fc-game/) 的发布来源为 `gh-pages` 的 `/ (root)`。只在 `main` 修改源码，发布分支由工作流维护。[version.txt](https://v1xingyue.github.io/fc-game/version.txt) 记录线上版本对应的源码提交。
+PR 和未启用部署的 Fork 只运行检查。主仓库推送到 `main` 或在 Actions 中选择 `main` 手动运行时，全部检查通过后，工作流将 `dist/` 同步到 `gh-pages` 分支根目录并请求构建。[GitHub Pages](https://v1xingyue.github.io/fc-game/) 的发布来源为 `gh-pages` 的 `/ (root)`。日常开发在功能分支进行，发布分支由工作流维护。Fork 独立部署见[贡献指南](CONTRIBUTING.md)。[version.txt](https://v1xingyue.github.io/fc-game/version.txt) 记录线上版本对应的源码提交。
 
 ## 测试
+
+Node.js 24 下运行 `npm test` 可快速检查赛道分段、路书和道路连续性，无需浏览器。完整离线回归用 `npm run build:offline` 和 `npm run test:offline`，需要先安装 Playwright 对应的 Chromium。
 
 安装 Playwright 对应的 Chromium 后，在本地开发服务器运行时执行以下命令。第一个脚本在浏览器里用加速模拟推进赛段，检查成绩、重开和记录持久化。第二个脚本检查天气、音频、漂移和翻滚恢复。第三个脚本验证切歌、漂移充能、键盘和触屏增压以及刹车中断。第四个脚本测试离线版触摸输入。第五个脚本在断网环境下验证单文件版的曲目切换和暂停恢复。
 
@@ -114,7 +129,9 @@ node scripts/keyboard.mjs
 node scripts/keyboard.mjs offline
 ```
 
-## 资源与范围
+## 许可与资源
+
+项目源码目前公开可读，项目自有代码和素材的开源许可尚未确定。公开仓库本身不代表获得了自由修改和再分发的授权。第三方字体、依赖和工具按各自许可使用，详见 [CREDITS.md](CREDITS.md) 和构建生成的 `NOTICES.txt`。
 
 游戏通过 React Three Fiber 和 Three.js 实时渲染，车模、地形、路面和粒子由代码生成。封面和山景由图像生成工具制作。引擎、换挡、风雨、碰撞和轮胎声由 Web Audio 合成。路书只显示图标和文字，不含语音。标题字体 Ma Shan Zheng 的许可证见 public/title-license.txt，数字字体 Barlow Condensed 的许可证见 public/barlow-license.txt。
 

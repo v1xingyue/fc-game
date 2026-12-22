@@ -1,0 +1,23 @@
+name: 玩法或内容建议
+description: 讨论新赛车、赛段、音乐、操作方式或开发工具
+title: "[Idea] "
+body:
+  - type: textarea
+    id: player
+    attributes:
+      label: 想改善哪个环节？
+      description: 描述一个实际游玩或开发场景。
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: 建议怎样改？如何试玩验证？
+      description: 可以给出操作步骤、预期反馈和对现有存档或成绩的影响。
+    validations:
+      required: true
+  - type: textarea
+    id: assets
+    attributes:
+      label: 涉及的素材
+      description: 如有外部资源，附作者、来源和许可链接。请勿上传无权分发的文件。

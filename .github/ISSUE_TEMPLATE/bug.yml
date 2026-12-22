@@ -1,0 +1,25 @@
+name: 游戏问题
+description: 反馈操控、画面、声音、加载或离线版故障
+title: "[Bug] "
+body:
+  - type: textarea
+    id: environment
+    attributes:
+      label: 运行环境
+      description: 请注明设备、系统、浏览器、键盘或触屏，以及在线版、离线版或本地提交号。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 如何重现
+      description: 从打开游戏开始写操作。驾驶问题请尽量补充车型、天气、视角、里程和按键顺序。
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 预期与实际表现
+      description: 请说明出现频率，可附截图、短视频或删除隐私信息后的报错。
+    validations:
+      required: true

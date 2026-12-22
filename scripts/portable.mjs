@@ -19,6 +19,6 @@ const score=[...catalog.songs.map(song=>song.file),catalog.finish].map(local)
 const cover=fs.readFileSync('public/rush.png').toString('base64')
 const initCover=`const coverData=Uint8Array.from(atob('${cover}'),c=>c.charCodeAt(0));
 document.documentElement.style.setProperty('--hero','url('+URL.createObjectURL(new Blob([coverData],{type:'image/png'}))+')');`
-const licenses=['title-license.txt','barlow-license.txt'].map(file=>fs.readFileSync('public/'+file,'utf8')).join('\n')
-const html='<!doctype html><!--\n'+licenses+'\n--><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>巅峰飞驰 · APEX RALLY</title><style>'+css+'</style><body style="margin:0;background:#101822"><div id="root"></div><script type="module">'+initCover+'window.rallyScore='+JSON.stringify(score)+';\n'+script+'</script></body></html>'
+const licenses=output.find(f=>f.fileName==='NOTICES.txt').source.replaceAll('&','&amp;').replaceAll('<','&lt;')
+const html='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>巅峰飞驰 · APEX RALLY</title><style>'+css+'</style><body style="margin:0;background:#101822"><template id="notices">'+licenses+'</template><div id="root"></div><script type="module">'+initCover+'window.rallyScore='+JSON.stringify(score)+';\n'+script+'</script></body></html>'
 fs.writeFileSync('dist/Apex-Rally.html',html)

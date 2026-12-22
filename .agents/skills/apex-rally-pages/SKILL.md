@@ -19,7 +19,7 @@ gh api 'repos/{owner}/{repo}/pages/builds/latest' --jq '{status,commit,error}'
 
 main 的源码触发 .github/workflows/pages.yml。PR 执行检查，主分支通过测试后将构建输出同步到 gh-pages 根目录，保留 .git 并生成 .nojekyll 与 version.txt。工作流检查 GitHub 是否已开始构建，必要时才补发请求。不要把源代码、个人配置或本地可选录音复制到发布分支。
 
-Pages API 的构建 commit 应对应 gh-pages 的发布提交。站点 version.txt 应匹配本次触发的源码提交。并发更新时用工作流的 headSha 核对。分叉仓库需先准备 gh-pages 分支、启用分支根目录发布，并调整工作流中的站点地址。
+Pages API 的构建 commit 应对应 gh-pages 的发布提交。站点 version.txt 应匹配本次触发的源码提交。并发更新时用工作流的 headSha 核对。分叉仓库需先准备 gh-pages 分支、启用分支根目录发布，并设置仓库变量 DEPLOY_PAGES=true。工作流自动读取本站地址。
 
 ## 验证与排障
 

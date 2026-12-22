@@ -19,6 +19,8 @@ try{
   }
  })
  await p.goto(new URL('../dist/Apex-Rally.html',import.meta.url).href)
+ const notices=await p.locator('#notices').evaluate(el=>el.content.textContent)
+ for(const credit of ['APEX RALLY','@react-three/fiber@','three@','react-dom@','SIL OPEN FONT LICENSE'])assert(notices.includes(credit),credit)
  await p.getByText(first.title,{exact:true}).waitFor()
  await p.screenshot({path:'/tmp/apex-classic.jpg',quality:85})
  await p.getByText('开始比赛').tap()

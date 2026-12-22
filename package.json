@@ -1,6 +1,13 @@
 {
   "name":"apex-rally","private":true,"type":"module",
+  "description":"APEX RALLY · Browser-based 3D mountain rally time trial with offline play",
+  "repository":{"type":"git","url":"https://github.com/v1xingyue/fc-game.git"},
+  "homepage":"https://v1xingyue.github.io/fc-game/",
+  "bugs":"https://github.com/v1xingyue/fc-game/issues",
   "scripts":{
+    "test":"node --test scripts/road.test.mjs",
+    "build:offline":"npm run build && node scripts/portable.mjs",
+    "test:offline":"node scripts/keyboard.mjs offline && node scripts/offline-music.mjs",
     "start":"npx --yes pnpm@12.14.0 install --frozen-lockfile && vite --host 127.0.0.1",
     "dev":"vite","build":"tsc --noEmit && vite build","preview":"vite preview"
   },

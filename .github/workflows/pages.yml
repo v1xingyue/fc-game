@@ -30,7 +30,10 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: node scripts/check-skills.mjs
+      - run: npm test
       - run: pnpm install --frozen-lockfile
+      - name: Exclude local-only music from distribution
+        run: test ! -e public/never-look-back.mp3
       - run: pnpm build
       - run: node scripts/portable.mjs
       - run: pnpm exec playwright install --with-deps --only-shell chromium
@@ -43,9 +46,9 @@ jobs:
           node scripts/keyboard.mjs
           node scripts/boost.mjs
       - name: Test offline build
-        run: node scripts/offline-music.mjs
+        run: pnpm run test:offline
       - uses: actions/upload-artifact@v7
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (!github.event.repository.fork || vars.DEPLOY_PAGES == 'true')
         with:
           name: site
           path: dist
@@ -53,7 +56,7 @@ jobs:
 
   deploy:
     needs: build
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (!github.event.repository.fork || vars.DEPLOY_PAGES == 'true')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -89,16 +92,19 @@ jobs:
           builds="repos/$GITHUB_REPOSITORY/pages/builds"
           for attempt in 1 2 3; do
             sleep 5
-            latest=$(gh api "$builds/latest" --jq '.commit + " " + .status')
+            latest=$(gh api "$builds" --jq '.[0] | select(. != null) | .commit + " " + .status')
             case "$latest" in
               "$revision queued"|"$revision building"|"$revision built") exit 0 ;;
             esac
           done
           gh api --method POST "$builds"
       - name: Verify published revision
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          site=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)
           for attempt in {1..30}; do
-            if curl -fsS --max-time 10 "https://v1xingyue.github.io/fc-game/version.txt?run=$GITHUB_RUN_ID-$attempt" | grep -Fxq "$GITHUB_SHA"; then
+            if curl -fsS --max-time 10 "${site%/}/version.txt?run=$GITHUB_RUN_ID-$attempt" | grep -Fxq "$GITHUB_SHA"; then
               exit 0
             fi
             sleep 10
