@@ -14,6 +14,8 @@ git clone https://github.com/v1xingyue/fc-game.git && cd fc-game && npm start
 
 首次启动需要联网。脚本用 npx 调用 pnpm 12.14.0，按锁文件安装依赖并启动 Vite。打开终端显示的本地网址即可游玩。按 Ctrl+C 停止，后续在项目目录运行 `npm run dev` 即可。
 
+[AGENTS.md](AGENTS.md) 说明游戏运行逻辑、赛道路线、Agent 开发流程和后续开发建议。
+
 使用 Codex 开发时，在 Codex 中打开克隆的 `fc-game` 目录，或在该目录执行 `codex`（需已安装 Codex CLI 并登录）。仓库自带 [apex-rally-dev 技能](.agents/skills/apex-rally-dev/SKILL.md)，无需复制到个人技能目录。在新会话输入以下示例即可开始。
 
 ```text
