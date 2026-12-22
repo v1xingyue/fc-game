@@ -80,11 +80,20 @@ jobs:
             git commit -m "Publish Apex Rally from $GITHUB_SHA"
             git push origin HEAD:gh-pages
           fi
-      # Pushes with GITHUB_TOKEN do not automatically trigger branch-based Pages.
-      - name: Request Pages build
+      - name: Request a Pages build only if GitHub has not started one
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        run: |
+          revision=$(git -C site rev-parse HEAD)
+          builds="repos/$GITHUB_REPOSITORY/pages/builds"
+          for attempt in 1 2 3; do
+            sleep 5
+            latest=$(gh api "$builds/latest" --jq '.commit + " " + .status')
+            case "$latest" in
+              "$revision queued"|"$revision building"|"$revision built") exit 0 ;;
+            esac
+          done
+          gh api --method POST "$builds"
       - name: Verify published revision
         run: |
           for attempt in {1..30}; do
