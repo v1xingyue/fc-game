@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {weather as w} from './climate'
 import {car as c,clamp} from './game'
-import {point,heading,elevation,length} from './road'
+import type {Road} from './route'
 
 export const climateUniforms={atmosphere:{value:new T.Vector4()},bolt:{value:0},wxTime:{value:0}}
 export const skyColor=`
@@ -79,7 +79,7 @@ function precipitation(snow:boolean){
  mesh.frustumCulled=false;mesh.renderOrder=4
  return mesh
 }
-function trail(){
+function trail({point}:Road){
  const slots=168,xyz=new Float32Array(slots*18),g=new T.BufferGeometry()
  const attr=new T.BufferAttribute(xyz,3).setUsage(T.DynamicDrawUsage)
  g.setAttribute('position',attr)
@@ -103,7 +103,7 @@ function trail(){
  }
  return {mesh,update}
 }
-function fragments(){
+function fragments({heading,point,elevation,length}:Road){
  const count=260,geo=new T.BoxGeometry(1,1,1),mat=new T.MeshBasicMaterial()
  const mesh=new T.InstancedMesh(geo,mat,count),o=new T.Object3D(),color=new T.Color()
  mesh.frustumCulled=false
@@ -149,8 +149,9 @@ function fragments(){
  }
  return {mesh,update}
 }
-export function sceneEffects(){
- const rain=precipitation(false),snow=precipitation(true),marks=trail(),pieces=fragments()
+export function sceneEffects(road:Road){
+ const {heading,point}=road
+ const rain=precipitation(false),snow=precipitation(true),marks=trail(road),pieces=fragments(road)
  const group=new T.Group()
  const beam=new T.PointLight(0xffda9f,0,23,1.6)
  group.add(rain,snow,marks.mesh,pieces.mesh,beam)

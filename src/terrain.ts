@@ -1,6 +1,8 @@
 import {climateUniforms,skyColor} from './effects'
 import * as T from 'three'
-import {heading,point,inTunnel,tunnels,onBridge,length,sectors,sectorAt} from './road'
+import type {Road} from './route'
+import type {Stage} from './stages'
+import {cityscape} from './cityscape'
 
 let seed=107
 function random(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
@@ -9,6 +11,44 @@ export function paint(w:number,h:number,draw:(c:CanvasRenderingContext2D)=>void)
  draw(el.getContext('2d')!)
  const tex=new T.CanvasTexture(el);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8
  return tex
+}
+export function cityPanorama(style:NonNullable<Stage['cityStyle']>){
+ const palettes={
+  beijing:['#567e9e','#f5bf9c','#7d8185'],
+  shanghai:['#4a819a','#f0d3bf','#677c90'],
+  guangzhou:['#508eaa','#f5e1b8','#557f80'],
+  chongqing:['#5c718e','#f0bcb0','#676376'],
+  shenzhen:['#3e819d','#b6e0d8','#4b7c8a']
+ }
+ const [zenith,horizon,shadow]=palettes[style.kind]
+ return paint(1024,512,c=>{
+  const sky=c.createLinearGradient(0,0,0,512)
+  sky.addColorStop(0,zenith);sky.addColorStop(.59,horizon)
+  sky.addColorStop(.81,shadow);sky.addColorStop(1,'#2a434b')
+  c.fillStyle=sky;c.fillRect(0,0,1024,512)
+  for(let layer=0;layer<3;layer++){
+   c.fillStyle=shadow
+   c.globalAlpha=.18+.11*layer
+   c.beginPath()
+   c.moveTo(0,512)
+   for(let x=0;x<=1024;x+=8){
+    const noise=Math.sin(x*.013+layer)+.45*Math.cos(x*.031-layer)+.2*Math.sin(x*.086)
+    const lowland=style.kind==='shanghai'
+    const height=(lowland?9:20)+layer*(lowland?3:7)
+    c.lineTo(x,306+layer*11+noise*height)
+   }
+   c.lineTo(1024,512);c.closePath();c.fill()
+  }
+  if(style.kind!=='beijing'){
+   c.globalAlpha=.34;c.fillStyle=shadow
+   for(let x=0;x<1024;x+=9){
+    const cluster=.6+.4*Math.cos(x*.009)+.18*Math.sin(x*.08)
+    const height=Math.max(4,cluster*(22+20*Math.sin(x*.96)**4))
+    c.fillRect(x,313-height,4+3*Math.sin(x*.015)**2,height)
+   }
+  }
+  c.globalAlpha=1
+ })
 }
 function texture(road:boolean){
  const tex=paint(1024,1024,c=>{
@@ -47,7 +87,7 @@ function texture(road:boolean){
  tex.wrapS=tex.wrapT=T.RepeatWrapping
  return tex
 }
-type Pos=ReturnType<typeof point>
+type Pos=ReturnType<Road['point']>
 type Piece=[T.BufferGeometry,T.Material,T.Matrix4,T.Color]
 const white=new T.Color('white')
 function label(text:string,bg:string,w=1024,h=128){
@@ -56,6 +96,22 @@ function label(text:string,bg:string,w=1024,h=128){
   c.fillStyle='white';c.font='italic 1000 '+h*.74+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(text,w/2,h*.55,w*.92)
  })
  return new T.MeshBasicMaterial({map,side:T.DoubleSide})
+}
+function citySurface(color:string,road:boolean){
+ const tex=paint(256,256,c=>{
+  c.fillStyle=color;c.fillRect(0,0,256,256)
+  for(let i=0;i<14000;i++){
+   c.fillStyle=random()<.52?'#070b121b':'#c5cdd31b'
+   c.fillRect(random()*256,random()*256,random()*2+.25,random()*4+.25)
+  }
+  if(road){
+   c.fillStyle='#e8e1cb'
+   c.fillRect(14,0,3,256);c.fillRect(239,0,3,256)
+   c.fillStyle='#d9aa46';c.fillRect(126,24,3,109)
+  }
+ })
+ tex.wrapS=tex.wrapT=T.RepeatWrapping
+ return tex
 }
 function rockFace(){
  const tex=paint(512,512,c=>{
@@ -79,14 +135,17 @@ function rockFace(){
  tex.wrapS=tex.wrapT=T.RepeatWrapping
  return new T.MeshLambertMaterial({map:tex})
 }
-export function buildTrack(sky:T.Texture){
+export function buildTrack(sky:T.Texture,stage:Stage){
+ const {heading,point,inTunnel,tunnels,onBridge,bridges,length,sectors,sectorAt}=stage.road
+ const style=stage.cityStyle
  seed=107
  const world=new T.Group()
- const rock=rockFace()
+ const rock=style?undefined:rockFace()
  const flat=new T.MeshLambertMaterial(),light=new T.MeshBasicMaterial()
- const asphalt=new T.MeshLambertMaterial({map:texture(true),vertexColors:true,side:T.DoubleSide})
+ const asphalt=new T.MeshLambertMaterial({map:style?citySurface(style.asphalt,true):texture(true),vertexColors:true,side:T.DoubleSide})
  asphalt.defines={USE_UV_ROAD:1}
- const earth=new T.MeshLambertMaterial({map:texture(false),vertexColors:true,side:T.DoubleSide})
+ const water=style?new T.MeshLambertMaterial({color:'#447c86',side:T.DoubleSide}):undefined
+ const earth=new T.MeshLambertMaterial({map:style?citySurface(style.ground,false):texture(false),vertexColors:true,side:T.DoubleSide})
  const chevron=new T.MeshBasicMaterial({map:paint(128,128,c=>{
   c.fillStyle='#ff5105';c.fillRect(0,0,128,128);c.fillStyle='white'
   c.beginPath();for(const [x,y] of [[12,0],[69,0],[119,64],[69,128],[12,128],[62,64]])c.lineTo(x,y)
@@ -100,6 +159,7 @@ export function buildTrack(sky:T.Texture){
   dummy.position.set(p.x,p.y,p.z);dummy.scale.set(x,y,z);dummy.rotation.set(rx,-a,rz,'YXZ');dummy.updateMatrix()
   list.push([geo,mat,dummy.matrix.clone(),col==='#fff'?white:new T.Color(col)])
  }
+ const city=style?cityscape(style,stage.road,add,random):undefined
  function panels(geometry:T.BufferGeometry,material:T.Material,group:T.Group){
   const m=new T.Mesh(geometry,material);group.add(m)
  }
@@ -117,14 +177,14 @@ export function buildTrack(sky:T.Texture){
      const cliff=onBridge(s)?-2.3:Math.tanh((bank-.1)*5)
      const rough=Math.sin(s*.15+d)*.081+Math.sin(s*.032)*.19+.73
      const height=road?-.008*d*d/5:dist<2?-.047-dist*.055:dist*(rough+Math.sin(s*.38+d)*.036)*cliff-.47
-     const p=point(s,d,height)
+     const p=point(s,d,city&&!road&&dist>=2?city.bank(s,d):height)
      pos.push(p.x,p.y,p.z);uv.push(road?(d+5.4)/10.8:d/6,s/(road?11:6))
      const k=1+Math.sin(s*.07)*.06+Math.cos(s*.134)*.045
-     const shade=road?(edge>4.8?.54+random()*.28:.88+random()*.08):(.7+random()*.52)
+     const shade=style?.91+random()*.11:road?(edge>4.8?.54+random()*.28:.88+random()*.08):(.7+random()*.52)
      const value=shade*k*(inTunnel(s)?.24:onBridge(s)?.68:1)
      const zone=sectorAt(s)
-     if(!road&&zone===1){colors.push(value*.57,value*.88,value*.52)}
-     else if(!road&&zone===2)colors.push(value*1.18,value*1.64,value*2.23)
+     if(!style&&!road&&zone===1){colors.push(value*.57,value*.88,value*.52)}
+     else if(!style&&!road&&zone===2)colors.push(value*1.18,value*1.64,value*2.23)
      else
      colors.push(value, value*(road?1:1.04),value*(road?1:1.12))
      const idx=pos.length/3-1
@@ -138,7 +198,18 @@ export function buildTrack(sky:T.Texture){
   }
   strip([-5.4,-5,-4.5,-3,-1,0,1,3,4.5,5,5.4],true)
   for(const dir of [-1,1])strip([5.4,6.1,7.25,9,13,19,28,39].map(x=>dir*x))
+  if(water)for(const [from,to] of bridges){
+   const first=Math.max(start,from),last=Math.min(start+160,to)
+   if(first>=last)continue
+   const y=Math.min(point(from).y,point(to).y)-(style?.kind==='chongqing'?47:25)
+   const corners=[point(first,-85),point(first,85),point(last,-85),point(last,85)]
+   const geometry=new T.BufferGeometry()
+   geometry.setAttribute('position',new T.Float32BufferAttribute(corners.flatMap(p=>[p.x,y,p.z]),3))
+   geometry.setIndex([0,1,2,1,3,2]);geometry.computeVertexNormals()
+   panels(geometry,water,group)
+  }
   for(let s=start;s<start+160;s+=2){
+   if(!inTunnel(s))city?.landmark(s)
    const a=heading(s),curvature=heading(s+8)-heading(s-8)
    const inside=inTunnel(s),zone=sectorAt(s)
    const forest=zone===1,ice=zone===2
@@ -146,7 +217,8 @@ export function buildTrack(sky:T.Texture){
     const at=(d:number,h:number,t=s)=>point(t,d*sign,h)
     const uphill=sign*(Math.sin(s*.0037+.3)+.6*Math.cos(s*.009))<-.1
     if(onBridge(s)){
-     const paint=ice?'#2a617c':zone===3?'#bf7021':'#a83924'
+     city?.decorate(s,sign)
+     const paint=style?.bridge??(ice?'#2a617c':zone===3?'#bf7021':'#a83924')
      const y1=at(6.42,0),y2=at(6.42,0,s+2)
      const tilt=Math.atan2(y2.y-y1.y,2)
      add(at(6.44,.45,s+1),a,.42,1.15,2.09,'#454950',box,flat,0,tilt)
@@ -174,7 +246,7 @@ export function buildTrack(sky:T.Texture){
      add(at(6.18,.83),a,.152,.25,.183,'#181d23')
      add(at(6.18,.86,s-.1),a,.097,.11,.03,sign<0?'#fff':'#ff3d09',box,light)
     }
-    if((!uphill||curvature*sign<-.08)&&s>25&&s<length-30){
+    if((city||!uphill||curvature*sign<-.08)&&s>25&&s<length-30){
      const p=at(6.46,.54,s+1),prev=at(6.46,0),next=at(6.46,0,s+2)
      const size=Math.hypot(next.x-prev.x,next.z-prev.z)
      const tilt=Math.atan2(next.y-prev.y,size)
@@ -191,6 +263,7 @@ export function buildTrack(sky:T.Texture){
      add(at(7.47,3.1),a,3.92,.98,1,'#fff',plane,banner,-Math.PI/2)
      add(at(6.4,.29),a,.75,.9,2.2,s%24?'#f74d15':'#dad6c6')
     }
+    if(city){city.decorate(s,sign);continue}
     if(uphill&&random()<(forest?.23:.68)){
      const r=2+random()*5
      add(at(8.2+r*.84,r*.53),a+random(),r*.94,r*(1+random()),r,ice?'#d6e8ff':zone===3?'#e1986a':'#bbb3ad',stone,rock,random()*.55)
@@ -234,7 +307,7 @@ export function buildTrack(sky:T.Texture){
    for(let j=0;j<3;j++)block(sign*6.44,j*.9+1,.716,1,.51,.1,'#fa4914')
   }
   block(0,6.33,0,portal?26:14,1.86,1.34,'#1c2632')
-  const face=new T.Mesh(new T.PlaneGeometry(13.8,1.66),label(portal?'▲   SUMMIT   PASS':finish?'▧   FINISH   ▧':gate>0?'SECTOR    /    0'+(gate+1):'APEX    /    RALLY',finish?'#f04a12':'#131e27'))
+  const face=new T.Mesh(new T.PlaneGeometry(13.8,1.66),label(portal?(style?'▲   TUNNEL':'▲   SUMMIT   PASS'):finish?'▧   FINISH   ▧':gate>0?sectors[gate].name:stage.name,finish?'#f04a12':'#131e27'))
   face.position.set(0,6.33,.68);g.add(face)
   if(!portal&&gate<0)for(let j=-10;j<10;j++)for(let i=0;i<2;i++)block(j*.54+.27,.027,i*.54,.54,.01,.54,(i+j)%2?'#15191c':'#fff')
   g.name=String(s);world.add(g)
@@ -266,12 +339,12 @@ export function buildTrack(sky:T.Texture){
       gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.43,.53,.63),atmosphere.x*sheen*(1.+farShine));
       gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.79,.83,.89),atmosphere.y*(.18+edge*.48+grain*.22));
     #endif
-    if(distanceToCamera>70.){
+    if(distanceToCamera> ${style?'125.':'70.'}){
       vec3 ray=normalize(toGround);
       float u=.54+atan(ray.x,-ray.z)/3.1415926;
       float v=.412+asin(ray.y)*.88;
       vec3 bg=texture2D(panorama,vec2(1.-abs(mod(u,2.)-1.),clamp(v,.001,.999))).rgb;
-      gl_FragColor.rgb=mix(gl_FragColor.rgb,sRGBTransferOETF(vec4(tintSky(bg,ray),1.)).rgb,smoothstep(70.,235.,distanceToCamera));
+      gl_FragColor.rgb=mix(gl_FragColor.rgb,sRGBTransferOETF(vec4(tintSky(bg,ray),1.)).rgb,smoothstep(${style?'125.,620.':'70.,235.'},distanceToCamera));
     }
    `)
   }

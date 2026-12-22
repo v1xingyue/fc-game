@@ -37,3 +37,31 @@ test('centreline samples stay continuous through the finish camera runout',()=>{
   previous=p
  }
 })
+
+test('city stages have independent records, continuous geometry and usable road grades',async()=>{
+ const {stages,recordKey,stageById}=await import('../src/stages.ts')
+ assert.deepEqual(stages.slice(1).map(stage=>stage.city),['北京','上海','广州','重庆','深圳'])
+ assert.equal(new Set(stages.map(recordKey)).size,stages.length)
+ assert.equal(recordKey(stages[0]),'apex-ss01-15800')
+ assert.equal(stageById('missing'),stages[0])
+ for(const stage of stages.slice(1)){
+  const {road}=stage
+  assert.equal(stageById(stage.id),stage)
+  let prior=road.point(0), min=prior.y,max=prior.y,maxGrade=0
+  for(let d=1;d<=road.length+100;d++){
+   const next=road.point(d)
+   assert(Math.abs(Math.hypot(next.x-prior.x,next.z-prior.z)-1)<1e-6,stage.name+' @ '+d)
+   assert(next.z<prior.z,stage.name+' @ '+d)
+   assert(road.sectors[road.sectorAt(d)].at<=d)
+   min=Math.min(min,next.y);max=Math.max(max,next.y)
+   maxGrade=Math.max(maxGrade,Math.abs(Math.tan(road.slope(d))))
+   prior=next
+  }
+  assert(max-min>65&&maxGrade>.12&&maxGrade<.26,stage.name)
+  for(const [index,note] of road.notes.entries()){
+   assert(note.at<note.end&&note.end<=road.length,stage.name)
+   if(index)assert(road.notes[index-1].end<=note.at,stage.name)
+  }
+  assert.equal(road.notes.at(-1).end,road.length)
+ }
+})

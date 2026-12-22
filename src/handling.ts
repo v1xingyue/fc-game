@@ -1,4 +1,5 @@
-import {heading,slope} from './road'
+import {mountain} from './road'
+import type {Road} from './route'
 import {weather} from './climate'
 import {sound} from './sound'
 import type {car} from './game'
@@ -12,7 +13,7 @@ export const boostState=()=>({charge:0,boost:0,surge:0,pending:0,boosts:0,canFir
 export function cancelBoost(c:Vehicle){
  c.boost=0;c.pending=0;c.canFire=false
 }
-export function drive(c:Vehicle,dt:number,keys:ReadonlySet<string>){
+export function drive(c:Vehicle,dt:number,keys:ReadonlySet<string>,{heading,slope}:Road=mountain){
  const gas=keys.has('up'),hand=keys.has('hand'),brake=keys.has('down')
  const input=Number(keys.has('right'))-Number(keys.has('left'))
  const grounded=c.air<.05,gravel=Math.abs(c.x)>4.7

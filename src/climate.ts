@@ -1,4 +1,4 @@
-import {inTunnel} from './road'
+import {stages,type Stage} from './stages'
 export const forecasts=['动态天气','夕阳','雷雨','风雪'] as const
 export type Forecast=typeof forecasts[number]
 export const weather={rain:0,snow:0,fog:0,wet:0,flash:0,tunnel:false,thunder:0,clock:0}
@@ -11,15 +11,24 @@ export function resetWeather(){
  Object.assign(weather,{rain:0,snow:0,fog:0,wet:0,flash:0,tunnel:false,clock:0,thunder:0})
  nextFlash=2.5
 }
-export function climate(d:number,dt:number,mode:Forecast){
+export function climate(d:number,dt:number,mode:Forecast,stage:Stage=stages[0]){
  const w=weather
  w.clock+=dt
- w.tunnel=inTunnel(d)
+ w.tunnel=stage.road.inTunnel(d)
  const dynamic=mode==='动态天气'
  const band=(from:number,peak:number,last:number,end:number)=>ramp(from,peak,d)*(1-ramp(last,end,d))
- const rain=dynamic?band(230,780,1710,1890)+band(5060,5800,6550,6900)+band(13000,13580,13920,14100):Number(mode==='雷雨')
- const snow=dynamic?band(1940,2370,2920,3500)+band(8270,9150,10550,11430):Number(mode==='风雪')
- const cloud=dynamic?band(110,630,3010,3560)+band(4850,5620,6720,7240)+band(7980,8620,10760,11670)+band(12870,13440,14160,14680):rain+snow
+ let rain=Number(mode==='雷雨'),snow=Number(mode==='风雪'),cloud=rain+snow
+ if(dynamic){
+  const city=stage.cityStyle
+  if(city){
+   rain=city.rain?band(...city.rain):0
+   cloud=rain
+  }else{
+   rain=band(230,780,1710,1890)+band(5060,5800,6550,6900)+band(13000,13580,13920,14100)
+   snow=band(1940,2370,2920,3500)+band(8270,9150,10550,11430)
+   cloud=band(110,630,3010,3560)+band(4850,5620,6720,7240)+band(7980,8620,10760,11670)+band(12870,13440,14160,14680)
+  }
+ }
  w.wet=w.tunnel?0:rain+snow*.35
  w.rain=w.tunnel?0:rain
  w.snow=w.tunnel?0:snow

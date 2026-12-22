@@ -1,12 +1,20 @@
 import {vehicleByNumber,type Vehicle} from './vehicles'
 import {create} from 'zustand'
 import {boostState,drive,cancelBoost} from './handling'
-import {length,notes,jumps,elevation} from './road'
+import {stageById,recordKey,type Stage} from './stages'
 import {climate,resetWeather,weather,forecasts,type Forecast} from './climate'
 import {sound,songs} from './sound'
 export type Phase='menu'|'intro'|'count'|'race'|'finish'|'results'
-const bestKey='apex-ss01-'+length
-const getBest=()=>{try{return Number(localStorage.getItem(bestKey))||0}catch{return 0}}
+const getBest=(stage:Stage)=>{try{return Number(localStorage.getItem(recordKey(stage)))||0}catch{return 0}}
+const stageKey='apex-stage'
+function savedStage(){
+ try{return stageById(localStorage.getItem(stageKey))}catch{return stageById(null)}
+}
+export function chooseStage(stage:Stage){
+ try{localStorage.setItem(stageKey,stage.id)}catch{/* Session only */}
+ const previous=useGame.getState()
+ useGame.setState({stage,best:getBest(stage),stagePicker:false,ready:previous.stage===stage&&previous.ready})
+}
 const vehicleKey='apex-vehicle'
 function savedVehicle():Vehicle{
  try{return vehicleByNumber(localStorage.getItem(vehicleKey))}catch{return vehicleByNumber(null)}
@@ -15,7 +23,7 @@ export function chooseVehicle(vehicle:Vehicle){
  try{localStorage.setItem(vehicleKey,vehicle.number)}catch{/* Session only */}
  useGame.setState({vehicle,garage:false})
 }
-export const useGame=create(()=>({vehicle:savedVehicle(),fullMap:false,garage:false,phase:'menu' as Phase,paused:false,guide:false,muted:false,musicOff:false,track:0,forecast:forecasts[0] as Forecast,view:0,best:getBest(),record:false,ready:false}))
+export const useGame=create(()=>{const stage=savedStage();return {stage,stagePicker:false,vehicle:savedVehicle(),fullMap:false,garage:false,phase:'menu' as Phase,paused:false,guide:false,muted:false,musicOff:false,track:0,forecast:forecasts[0] as Forecast,view:0,best:getBest(stage),record:false,ready:false}})
 export const keys=new Set<string>()
 const initial=()=>({...boostState(),time:0,d:0,x:0,v:0,peak:0,side:0,steer:0,tilt:0,shake:0,air:0,vy:0,drift:0,elapsed:0,gear:1,rpm:0,call:-1,hit:0,brake:false,shift:0,sliding:0,driftM:0,driftHold:0,rolling:0,rollDir:1,rollStart:0,collisions:0,rolls:0})
 export const car=initial()
@@ -62,9 +70,10 @@ export function mute(){
  set({muted});sound.mute(muted)
 }
 export function step(dt:number){
- const {phase,paused,best,forecast}=useGame.getState(),c=car
+ const {phase,paused,best,forecast,stage}=useGame.getState(),c=car
+ const {length,notes,jumps,elevation}=stage.road
  if(paused||phase==='menu'||phase==='results')return
- climate(c.d,dt,forecast)
+ climate(c.d,dt,forecast,stage)
  c.elapsed+=dt
  c.shake*=Math.exp(-7*dt)
  if(phase==='intro'){
@@ -94,7 +103,7 @@ export function step(dt:number){
   if(!c.rolling){c.hit=.42;c.gear=1}
  }else{
   c.time+=dt
-  drive(c,dt,keys)
+  drive(c,dt,keys,stage.road)
   c.hit=Math.max(0,c.hit-dt)
   if(Math.abs(c.x)>5.95){
    if(c.hit===0){
@@ -124,7 +133,7 @@ export function step(dt:number){
   if(note&&c.d>note.at-105){c.call++}
   if(c.d>=length){
    const record=!best||c.time<best
-   if(record)try{localStorage.setItem(bestKey,String(c.time))}catch{}
+   if(record)try{localStorage.setItem(recordKey(stage),String(c.time))}catch{}
    cancelBoost(c);c.surge=0;c.elapsed=0;set({phase:'finish',record,best:record?c.time:best});void sound.playScore(0,true)
   }
  }

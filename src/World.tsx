@@ -2,8 +2,9 @@ import {Canvas,useFrame,useLoader} from '@react-three/fiber'
 import {useMemo,useEffect} from 'react'
 import * as T from 'three'
 import {car,step,useGame,clamp} from './game'
-import {point,slope,heading} from './road'
-import {buildTrack,paint} from './terrain'
+import type {Road} from './route'
+import type {Stage} from './stages'
+import {buildTrack,cityPanorama,paint} from './terrain'
 import {createFleet,makeShadow} from './car'
 import {weather as w} from './climate'
 import {climateUniforms,sceneEffects,skyColor} from './effects'
@@ -28,7 +29,7 @@ function makeSky(map:T.Texture){
  })
  const sky=new T.Mesh(geo,m);sky.renderOrder=-10;return sky
 }
-function dustSystem(){
+function dustSystem({point}:Road){
  const map=paint(128,128,c=>{
   for(let i=0;i<54;i++){
    const x=29+Math.random()*70,y=29+Math.random()*70
@@ -67,22 +68,50 @@ function dustSystem(){
  return {group,update}
 }
 const target=new T.Vector3()
-function Scene(){
+function disposeScene(root:T.Object3D,sky:T.Texture,env:T.Texture){
+ const geometries=new Set<T.BufferGeometry>()
+ const materials=new Set<T.Material>()
+ const textures=new Set<T.Texture>([env])
+ root.traverse(node=>{
+  if(node instanceof T.InstancedMesh)node.dispose()
+  if('geometry' in node&&node.geometry instanceof T.BufferGeometry)geometries.add(node.geometry)
+  if('material' in node&&node.material instanceof T.Material)materials.add(node.material)
+ })
+ for(const material of materials){
+  for(const value of Object.values(material))if(value instanceof T.Texture&&value!==sky)textures.add(value)
+  material.dispose()
+ }
+ for(const geometry of geometries)geometry.dispose()
+ for(const texture of textures)texture.dispose()
+}
+function Scene({course}:{course:Stage}){
+ const {point,slope,heading}=course.road
  const map=useLoader(T.TextureLoader,'./sky.png')
  const stage=useMemo(()=>{
   map.colorSpace=T.SRGBColorSpace
-  const env=map.clone();env.mapping=T.EquirectangularReflectionMapping;env.needsUpdate=true
-  const world=buildTrack(map),racers=createFleet(env),sky=makeSky(map),shadow=makeShadow(),dust=dustSystem()
-  const root=new T.Group(),effects=sceneEffects()
+  const panorama=course.cityStyle?cityPanorama(course.cityStyle):map
+  const env=panorama.clone();env.mapping=T.EquirectangularReflectionMapping;env.needsUpdate=true
+  const world=buildTrack(panorama,course),racers=createFleet(env),sky=makeSky(panorama),shadow=makeShadow(),dust=dustSystem(course.road)
+  const root=new T.Group(),effects=sceneEffects(course.road)
   root.add(effects.group)
   const sun=new T.DirectionalLight(0xffd098,2.2);sun.position.set(38,31,-26)
   const fill=new T.HemisphereLight(0xfff0ed,0x988171,1.57)
   root.add(world,shadow,dust.group,sky,sun,fill)
-  return {effects,root,world,racers,sky,shadow,dust,sun,fill}
- },[map])
+  return {effects,root,world,racers,sky,shadow,dust,sun,fill,env,panorama}
+ },[map,course])
  const vehicle=useGame(s=>s.vehicle)
  const racer=stage.racers(vehicle)
- useEffect(()=>{useGame.setState({ready:true})},[])
+ useEffect(()=>{
+  stage.root.add(racer.body)
+  return ()=>{racer.body.visible=false}
+ },[stage,racer])
+ useEffect(()=>{
+  useGame.setState({ready:true})
+  return ()=>{
+   disposeScene(stage.root,map,stage.env)
+   if(stage.panorama!==map)stage.panorama.dispose()
+  }
+ },[stage,map])
  useFrame(({camera},delta)=>{
   const {world,sky,shadow,dust,sun,fill}=stage
   const {phase,paused,view}=useGame.getState()
@@ -99,7 +128,7 @@ function Scene(){
   fill.intensity=inTunnel?.63:1.7-.42*w.fog+w.flash*.86
   fill.color.setRGB(1-w.fog*.52,.87-.21*w.fog,.85+w.fog*.1)
   for(const piece of world.children){
-   const offset=Number(piece.name)-c.d;piece.visible=offset<350&&offset> -300
+   const offset=Number(piece.name)-c.d;piece.visible=offset<(course.cityStyle?670:350)&&offset> -300
   }
   const shake=(Math.random()-.5)*(c.shake+c.v*.00073)
   body.position.set(p.x,p.y+c.air+shake*.38+c.compression,p.z)
@@ -124,7 +153,7 @@ function Scene(){
   shadow.position.set(p.x,p.y+.049,p.z)
   shadow.rotation.set(pitch,-a-c.drift,0,'YXZ')
   shadow.material.opacity= .93/(1+c.air+Math.sin(c.rolling*Math.PI))
-  dust.update(elapsed,(phase==='race'||phase==='finish')&&c.v>4&&c.air<.06)
+  dust.update(elapsed,(phase==='race'||phase==='finish')&&c.v>4&&c.air<.06&&(!course.cityStyle||w.wet>.2||c.sliding>.32))
   const cam=camera as T.PerspectiveCamera
   const mobile=cam.aspect<.95
   let fov=52+c.v*.263+(mobile?14:0)
@@ -166,10 +195,10 @@ function Scene(){
   cam.lookAt(target);cam.rotateZ(isDrive?c.tilt*.38+shake*.032:0)
   cam.fov=fov+c.surge*7+3.5*c.sliding+Math.min(c.air*2,6);cam.updateProjectionMatrix();sky.position.copy(cam.position)
  })
- return <><fogExp2 attach="fog" args={['#ebc3a2',.0056]}/><primitive object={stage.root}/><primitive object={racer.body}/></>
+ return <><fogExp2 attach="fog" args={['#ebc3a2',.0056]}/><primitive object={stage.root}/></>
 }
-export default function World(){
+export default function World({stage}:{stage:Stage}){
  const mode=useGame(s=>s.phase==='menu'||s.phase==='results'||s.paused?'never':'always')
  useEffect(()=>{if(mode==='never'&&useGame.getState().phase!=='results')sound.pause(true)},[mode])
- return <Canvas dpr={[1,1.5]} frameloop={mode} camera={{near:.05,far:1150}} gl={{antialias:true,powerPreference:'high-performance'}}><Scene/></Canvas>
+ return <Canvas dpr={[1,1.5]} frameloop={mode} camera={{near:.05,far:1150}} gl={{antialias:true,powerPreference:'high-performance'}}><Scene course={stage}/></Canvas>
 }

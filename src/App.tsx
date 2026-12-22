@@ -5,11 +5,11 @@ import {songs,trackCredit} from './sound'
 import {boostDuration} from './handling'
 import {focusMenu,navigate} from './navigation'
 import {vehicles} from './vehicles'
-import {chooseVehicle,nextSong,requestBoost,useGame,car,start,menu,pause,cameraMode,mute,music,changeWeather,clock,keys} from './game'
-import {length,notes,sectors,sectorAt} from './road'
+import {chooseVehicle,chooseStage,nextSong,requestBoost,useGame,car,start,menu,pause,cameraMode,mute,music,changeWeather,clock,keys} from './game'
+import {stages,type Stage} from './stages'
 import '@fontsource/barlow-condensed/latin-600.css'
 import '@fontsource/barlow-condensed/latin-800-italic.css'
-import {StageMap,toggleMap} from './StageMap'
+import {StageMap,StagePreview,toggleMap} from './StageMap'
 import {Interior} from './Interior'
 import './style.css'
 const Preview=lazy(()=>import('./Preview'))
@@ -19,8 +19,8 @@ const bind:Record<string,string>={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'
 function listen(){
  const down=(e:KeyboardEvent)=>{
   if(e.metaKey||e.altKey||e.ctrlKey)return
-  const {guide,garage,phase,paused}=useGame.getState()
-  const inMenu=guide||garage||paused||phase==='menu'||phase==='results'||phase==='intro'
+  const {guide,garage,stagePicker,phase,paused}=useGame.getState()
+  const inMenu=guide||garage||stagePicker||paused||phase==='menu'||phase==='results'||phase==='intro'
   if(phase==='intro'&&!paused&&!useGame.getState().ready&&['Space','Enter','NumpadEnter'].includes(e.code)){
    e.preventDefault()
    if(!e.repeat)start(true)
@@ -28,8 +28,8 @@ function listen(){
   }
   if(inMenu&&navigate(e))return
   if(e.code==='KeyF'&&!e.repeat&&document.fullscreenEnabled)void toggleFull()
-  if(guide||garage){
-   if(e.code==='Escape'&&!e.repeat)useGame.setState({guide:false,garage:false})
+  if(guide||garage||stagePicker){
+   if(e.code==='Escape'&&!e.repeat)useGame.setState({guide:false,garage:false,stagePicker:false})
    return
   }
   if(bind[e.code]&&!paused&&['count','race','intro'].includes(phase)){
@@ -95,7 +95,7 @@ function TrackSwitch(){
  </button>
 }
 function MainMenu(){
- const {best,vehicle}=useGame()
+ const {best,vehicle,stage}=useGame()
  return <div className="home" data-menu>
  <header><Logo/><div className="tools" data-row><TrackSwitch/><Display/></div></header>
  <main>
@@ -111,9 +111,37 @@ function MainMenu(){
   <div className="menu-help"><b>#{vehicle.number}　{vehicle.name}</b>　 ↑ ↓ ← → 选择　 Enter / 空格 确认</div>
  </main>
  <footer><div className="stage">
- <div className="stage-name"><b>SS 01</b>雪岭天路</div>
- <div className="info"><span><Route/>{(length/1000).toFixed(2)} KM</span><i/><span><MountainSnow/>砂石路面</span><i/><WeatherSwitch/></div>
+ <div className="info"><span><Route/>{(stage.road.length/1000).toFixed(2)} KM</span><i/><span><MountainSnow/>{stage.cityStyle?'铺装路面':'砂石路面'}</span><i/><WeatherSwitch/></div>
+ <button className="stage-name stage-choice" onClick={()=>useGame.setState({stagePicker:true})} aria-label={`选择赛道，当前 ${stage.name}`}>
+  <b>{stage.code}</b>{stage.name}<ChevronRight size={18}/>
+ </button>
  </div><div className="best"><span><Trophy/>个人最佳</span><strong>{best?clock(best):'--:--.---'}</strong></div></footer>
+ </div>
+}
+const closeStages=()=>useGame.setState({stagePicker:false})
+function StagePicker(){
+ const stage=useGame(s=>s.stage)
+ const [preview,setPreview]=useState(stage)
+ return <div className="shade stage-picker-shade">
+  <section className="stage-picker" role="dialog" aria-label="选择赛道" aria-modal="true">
+   <div className="row course-heading"><h2>选择赛道</h2><Icon label="关闭赛道选择" action={closeStages}><X/></Icon></div>
+   <div className="course-preview" aria-live="polite">
+    <div className="course-copy">
+     <span style={{color:preview.accent}}>{preview.code} · {preview.city}</span>
+     <h3>{preview.name}</h3>
+     <p>{preview.road.sectors.length} 个区段 · {(preview.road.length/1000).toFixed(2)} KM</p>
+     <p>{preview.description}</p>
+    </div>
+    <StagePreview stage={preview}/>
+   </div>
+   <div className="course-tabs" data-row>
+    {stages.map(option=><button key={option.id} data-default={option===stage?'':undefined}
+     aria-pressed={option===stage} onFocus={()=>setPreview(option)} onClick={()=>chooseStage(option)}>
+     <b>{option.code}</b>{option.city}
+    </button>)}
+   </div>
+   <p className="course-help">← → 预览　 Enter / 空格 选用　 Esc 返回</p>
+  </section>
  </div>
 }
 function Garage(){
@@ -157,16 +185,17 @@ function BoostMeter(){
  </button>
 }
 function Driving(){
- const {phase,view,track}=useGame()
+ const {phase,view,track,stage}=useGame()
+ const {length,notes,sectors,sectorAt}=stage.road
  const [,redraw]=useState(0)
  useEffect(()=>{const h=setInterval(()=>redraw(n=>n+1),33);return ()=>clearInterval(h)},[])
  const c=car,n=notes[c.call],remaining=length-c.d,sector=sectorAt(c.d)
- if(phase==='intro')return <div className="cinema" data-menu><div className="intro"><b>SS 01　/　{(length/1000).toFixed(2)} KM</b><h2>雪岭天路</h2></div><button onClick={()=>start(true)}>跳过开场 <ChevronsRight/></button><p>♫　{songs[track]}　 /　 {trackCredit(track)}</p></div>
+ if(phase==='intro')return <div className="cinema" data-menu><div className="intro"><b>{stage.code}　/　{(length/1000).toFixed(2)} KM</b><h2>{stage.name}</h2></div><button onClick={()=>start(true)}>跳过开场 <ChevronsRight/></button><p>♫　{songs[track]}　 /　 {trackCredit(track)}</p></div>
  if(phase==='finish')return <div className="cinema end"><p>有些路，一生只为跑一次。</p></div>
  return <div className="race">
  {c.surge>.01&&<div className="rush" style={{opacity:c.surge}}/>}
  {view!==0&&!c.rolling&&<Interior cab={view===2}/>}
- <div className="chrono"><span>0{sector+1} / 04　{sectors[sector].name}</span><strong>{clock(c.time)}</strong><div className="progress"><i style={{width:c.d/length*100+'%'}}/>{sectors.slice(1).map(sec=><b key={sec.at} style={{left:sec.at/length*100+'%'}}/>)}</div><small>剩余　{(remaining/1000).toFixed(2)} KM</small></div>
+ <div className="chrono"><span>0{sector+1} / {String(sectors.length).padStart(2,'0')}　{sectors[sector].name}</span><strong>{clock(c.time)}</strong><div className="progress"><i style={{width:c.d/length*100+'%'}}/>{sectors.slice(1).map(sec=><b key={sec.at} style={{left:sec.at/length*100+'%'}}/>)}</div><small>剩余　{(remaining/1000).toFixed(2)} KM</small></div>
  <div className="tools"><Icon label={'视角 · '+['追尾','引擎盖','驾驶舱'][view]} action={cameraMode}><Camera/></Icon><Display/><Icon label="暂停" action={()=>pause(true)}><Pause/></Icon></div>
  <StageMap distance={c.d} offset={c.x} drift={c.drift}/>
  {phase==='count'?<div className="center"><strong key={Math.ceil(5-c.elapsed)}>{Math.ceil(5-c.elapsed)}</strong><span>按住油门准备发车</span></div>:c.elapsed<.8?<div className="center"><strong>GO!</strong></div>:n&&c.d<n.end&&<div className={'note '+(n.label.endsWith('2')?'warning':'')}>
@@ -179,8 +208,8 @@ function Driving(){
  </div>
 }
 function Panel(){
- const {paused,record,best}=useGame()
- return <div className="shade"><section className="panel" data-menu><b>SS 01　/　雪岭天路</b>
+ const {paused,record,best,stage}=useGame()
+ return <div className="shade"><section className="panel" data-menu><b>{stage.code}　/　{stage.name}</b>
  <h2>{paused?'比赛暂停':record?'个人新纪录':'赛段完成'}</h2>
  {!paused&&<><strong>{clock(car.time)}</strong><p>个人最佳　{clock(best)}　 ·　 极速　{Math.round(car.peak*3.6)} KM/H<br/>漂移　{Math.round(car.totalDrift)} M　　 超增压　{car.boosts} 次</p></>}
  {paused&&<><div className="options" data-row><WeatherSwitch/><Display/></div><TrackSwitch/></>}
@@ -190,24 +219,25 @@ function Panel(){
  <button className="secondary" onClick={menu}><House/>返回主菜单</button></section></div>
 }
 function App(){
- const {phase,paused,guide,garage,ready}=useGame()
+ const {phase,paused,guide,garage,stagePicker,ready,stage}=useGame()
  const previous=useRef<HTMLElement|null>(null)
  useLayoutEffect(()=>{
-  if(guide||garage){
+  if(guide||garage||stagePicker){
    previous.current=document.activeElement as HTMLElement
    focusMenu()
   }else{
    focusMenu(previous.current)
    previous.current=null
   }
- },[phase,paused,guide,garage,ready])
- const [mounted,load]=useState(false)
+ },[phase,paused,guide,garage,stagePicker,ready])
+ const [mounted,load]=useState<Stage|null>(null)
  useEffect(listen,[])
- useEffect(()=>{if(phase!=='menu')load(true)},[phase])
+ useEffect(()=>{if(phase!=='menu')load(stage);else if(mounted!==stage)load(null)},[phase,stage,mounted])
  return <>
- {mounted&&<Suspense fallback={null}><World/></Suspense>}
- {phase==='menu'?<MainMenu/>:!ready?<div className="loading"><Logo/><p>正在载入雪岭天路…</p></div>:paused||phase==='results'?<Panel/>:<Driving/>}
+ {mounted===stage&&<Suspense fallback={null}><World stage={stage} key={stage.id}/></Suspense>}
+ {phase==='menu'?<MainMenu/>:!ready?<div className="loading"><Logo/><p>正在载入{stage.name}…</p></div>:paused||phase==='results'?<Panel/>:<Driving/>}
  {garage&&<Garage/>}
+ {stagePicker&&<StagePicker/>}
  {guide&&<Guide/>}
  </>
 }
