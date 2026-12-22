@@ -1,11 +1,12 @@
-import {car} from './game'
+import {car,useGame} from './game'
 export function Interior({cab}:{cab:boolean}){
+ const coupe=useGame(s=>s.vehicle===1)
  const tilt=car.steer*61
  if(!cab)return <svg className="interior" viewBox="0 0 1200 700" preserveAspectRatio="none">
-  <defs><linearGradient id="hood" x2="0.12" y2="1"><stop stopColor="#ffe6cf"/><stop offset=".15" stopColor="#eee4d4"/><stop offset="1" stopColor="#5e5e67"/></linearGradient></defs>
+  <defs><linearGradient id="hood" x2="0.12" y2="1"><stop stopColor={coupe?"#55b3ff":"#ffe6cf"}/><stop offset=".15" stopColor={coupe?"#174eea":"#eee4d4"}/><stop offset="1" stopColor="#5e5e67"/></linearGradient></defs>
   <path d="M0 616 Q200 571 600 577 Q1000 571 1200 616V700H0" fill="url(#hood)"/>
   <path d="M0 660 187 588 289 584 102 700H0 M405 580 445 579 416 700H325Z" fill="#18191b"/>
-  <path d="M125 700 299 584 392 580 297 700" fill="#ff5114"/>
+  <path d="M125 700 299 584 392 580 297 700" fill={coupe?"#39ffe1":"#ff5114"}/>
   <path d="M677 700 717 612 909 615 1014 700" fill="#563d2d" opacity=".25"/>
   <path d="M463 662 499 595 Q600 579 701 595 L737 662Z" fill="url(#hood)" stroke="#5f534c" strokeWidth="2"/>
   <rect x="456" y="647" rx="12" width="288" height="32" fill="#191a1e"/>

@@ -167,3 +167,46 @@ section button.track:not(.icon){height:39px;font-size:14px}
 @media(prefers-reduced-motion:reduce){.rush:after{animation:none;opacity:.35}}
 .progress{position:relative}
 .progress b{position:absolute;top:-2px;width:2px;height:8px;background:#fff}
+
+/* Keep selection visible inside the angled button clips. */
+[data-menu] button:focus,[role=dialog] button:focus{outline:2px solid white;outline-offset:3px;background:#ff541c}
+.actions:has(:focus) .primary:not(:focus),.panel:has(:focus) .primary:not(:focus){background:#111821b8}
+button.primary:focus,button.secondary:focus{box-shadow:inset 0 -4px #fff;transform:translateY(-3px)}
+.menu-help{position:absolute;top:calc(100% + 16px);left:1%;font-size:14px;color:#fff;text-shadow:0 1px 5px #000;font-weight:500}
+.menu-help b{color:#fff;background:#101b28b8;padding:4px 10px;border-left:3px solid var(--accent)}
+.garage{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 57%,#52647a 0,#202f40 39%,#090f17 74%);animation:fade .2s;overflow:hidden}
+.garage:before{content:"";position:absolute;inset:55% -50% -50%;background:linear-gradient(#c3e7ff17 1px,transparent 1px),linear-gradient(90deg,#c3e7ff17 1px,transparent 1px);background-size:7vw 5vw;transform:perspective(40vh) rotateX(65deg);transform-origin:top;mask-image:linear-gradient(transparent,#000 40%)}
+.garage header{z-index:1}
+.spec{position:absolute;left:var(--edge);top:16%;pointer-events:none;z-index:1;text-shadow:0 2px 12px #0a1019}
+.spec b{font-size:clamp(12px,1.2vw,18px);letter-spacing:.18em;color:#c4d4e5}
+.spec h2{font-size:min(5vw,6vh);line-height:1.1}
+.spec em{font:italic 800 1.45em var(--face)}
+.studio{position:absolute;inset:20% 0 21%;text-align:center;pointer-events:none}
+.picker{position:absolute;bottom:5%;width:100%;text-align:center}
+.picker>div{display:flex;gap:14px;justify-content:center}
+.picker button{background:#0a111ece;border:1px solid #8592a5;padding:0 1.2em;height:clamp(46px,8vh,82px);font-size:clamp(16px,1.6vw,26px);font-weight:bold;transform:skew(-7deg)}
+.picker strong{font-size:1.7em}
+.picker small{font-size:.65em;color:#d7e3ef;margin-left:1em}
+.garage .picker button:focus{background:#314359;outline-color:var(--accent);border-color:transparent}
+.picker span{display:block;margin-top:1.8vh;font-size:14px;color:#dae5f2}
+@media(max-aspect-ratio:6/5){
+ .menu-help{top:auto;bottom:14%;left:0;width:100%;text-align:center;font-size:12px}
+ .actions{bottom:19%}
+ .actions button{padding:0 .9em;gap:.4em}
+ .actions .primary svg:last-child{display:none}
+ .spec h2{font-size:9vw}
+ .picker{bottom:10%}
+}
+@media(max-width:480px){
+ .actions button{font-size:clamp(13px,3.6vw,16px);padding:0 .85em;height:46px}
+ .picker button{padding:0 .7em}
+ .picker small{margin-left:0}
+ .menu-help,.picker span{font-size:11px}
+}
+@media(max-height:540px){
+ .menu-help{display:none}
+ .spec{top:20%}
+ .picker{bottom:3%}
+ .picker span{font-size:11px}
+ .studio{inset:10% 0 23%}
+}

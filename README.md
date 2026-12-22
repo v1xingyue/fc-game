@@ -2,7 +2,13 @@
 
 [在线开赛](https://v1xingyue.github.io/fc-game/) · [单文件离线版](https://v1xingyue.github.io/fc-game/Apex-Rally.html)
 
-用支持 WebGL 2 的浏览器打开游戏，点击「开始比赛」。推荐横屏，戴耳机游玩。离线版请右键链接选择「链接另存为」，下载后用浏览器打开 HTML，所有资源均已内嵌。手机文件管理器的预览功能可能禁用脚本。
+用支持 WebGL 2 的浏览器打开游戏，按 Enter 或空格开始比赛。推荐横屏，戴耳机游玩。离线版请右键链接选择「链接另存为」，下载后用浏览器打开 HTML，所有资源均已内嵌。手机文件管理器的预览功能可能禁用脚本。
+
+## 车库与键盘导航
+
+主菜单默认选中「开始比赛」。按 → 选中「车库」，按 Enter 或空格进入。用 ← → 预览旋转的 3D 赛车，确认后保存选择并返回主菜单，按 Esc 放弃预览。07 号「赤峰」为白橙四门拉力赛车，23 号「极光」为蓝绿宽体双门轿跑。两车共用驾驶参数和赛段纪录。
+
+菜单用 ↑ ↓ 切换行，← → 切换同行按钮，Enter 或空格确认。Esc 关闭弹窗，暂停时按 Esc 继续。操作指南在小屏幕上可用 ↑ ↓ 翻页。
 
 ## 雪岭天路
 
@@ -27,7 +33,8 @@ SS 01 是一条 15.80 公里的单人砂石计时赛道，包含 44 个弯道、
 | 循环切换动态天气、夕阳、雷雨、风雪 | T |
 | 单独开关配乐 | B |
 | 全部静音 | M |
-| 开始、跳过开场 | Enter |
+| 开始、跳过开场 | Enter 或空格 |
+| 切换全屏 | F |
 
 触屏左侧控制方向，右侧控制手刹、刹车和油门。点击右上角相机切换视角。
 
@@ -70,6 +77,9 @@ node scripts/effects.mjs
 node scripts/boost.mjs
 node scripts/look.mjs touch offline
 node scripts/offline-music.mjs
+# 验证菜单导航、选车记忆和键盘发车
+node scripts/keyboard.mjs
+node scripts/keyboard.mjs offline
 ```
 
 ## 资源与范围

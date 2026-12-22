@@ -6,7 +6,22 @@ import {sound,songs} from './sound'
 export type Phase='menu'|'intro'|'count'|'race'|'finish'|'results'
 const bestKey='apex-ss01-'+length
 const getBest=()=>{try{return Number(localStorage.getItem(bestKey))||0}catch{return 0}}
-export const useGame=create(()=>({phase:'menu' as Phase,paused:false,guide:false,muted:false,musicOff:false,track:0,forecast:forecasts[0] as Forecast,view:0,best:getBest(),record:false,ready:false}))
+export const vehicles=[
+ {number:'07',name:'赤峰',style:'四门拉力赛车',color:'#ff571c'},
+ {number:'23',name:'极光',style:'宽体双门轿跑',color:'#55f5d8'}
+] as const
+const vehicleKey='apex-vehicle'
+function savedVehicle(){
+ try{
+  const number=localStorage.getItem(vehicleKey)
+  return Math.max(0,vehicles.findIndex(v=>v.number===number))
+ }catch{return 0}
+}
+export function chooseVehicle(vehicle:number){
+ try{localStorage.setItem(vehicleKey,vehicles[vehicle].number)}catch{/* Session only */}
+ useGame.setState({vehicle,garage:false})
+}
+export const useGame=create(()=>({vehicle:savedVehicle(),garage:false,phase:'menu' as Phase,paused:false,guide:false,muted:false,musicOff:false,track:0,forecast:forecasts[0] as Forecast,view:0,best:getBest(),record:false,ready:false}))
 export const keys=new Set<string>()
 const initial=()=>({...boostState(),time:0,d:0,x:0,v:0,peak:0,side:0,steer:0,tilt:0,shake:0,air:0,vy:0,drift:0,elapsed:0,gear:1,rpm:0,call:-1,hit:0,brake:false,shift:0,sliding:0,driftM:0,driftHold:0,rolling:0,rollDir:1,rollStart:0,collisions:0,rolls:0})
 export const car=initial()

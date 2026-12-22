@@ -39,6 +39,7 @@ jobs:
           server=$!
           trap 'kill "$server"' EXIT
           curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5173/ -o /dev/null
+          node scripts/keyboard.mjs
           node scripts/boost.mjs
       - name: Test offline build
         run: node scripts/offline-music.mjs
