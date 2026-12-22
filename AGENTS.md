@@ -5,7 +5,8 @@
 ## 从克隆到第一次修改
 
 - 使用 Git、Node.js 24 和 npm。在根目录执行 `npm start`，它用固定版本的 pnpm 安装锁定依赖并启动 Vite。后续用 `npm run dev`。需要新增依赖时使用 pnpm，保持仓库只有 pnpm 锁文件。
-- Codex 项目技能为 [`$apex-rally-dev`](.agents/skills/apex-rally-dev/SKILL.md)。可直接在本仓库会话中调用，例如「用 $apex-rally-dev 检查暂停后按空格能否继续比赛」。其他 Agent 可直接阅读同一文件。
+- 首次接手可用 [`$apex-rally-dev`](.agents/skills/apex-rally-dev/SKILL.md)。涉及 3D 模型、镜头、物理、特效或音频，按需读取 [`$threejs-game-dev`](.agents/skills/threejs-game-dev/SKILL.md) 的对应参考。界面、布局与焦点参见 [`$ui-ux-pro-max`](.agents/skills/ui-ux-pro-max/SKILL.md)。
+- 回归测试和故障复现使用 [`$apex-rally-test`](.agents/skills/apex-rally-test/SKILL.md)，部署排查使用 [`$apex-rally-pages`](.agents/skills/apex-rally-pages/SKILL.md)。其他 Agent 可直接读取对应的 SKILL.md。改动技能后运行 `node scripts/check-skills.mjs`，新增引用和本地资源一并提交。
 - [README](README.md) 面向玩家和开发者，包含键位、资源说明和启动命令。以下规则描述当前实现。用户要求改变玩法时，同步更新受影响的文档和测试。
 
 ## 一帧游戏如何运行

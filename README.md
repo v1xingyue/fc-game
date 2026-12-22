@@ -16,11 +16,25 @@ git clone https://github.com/v1xingyue/fc-game.git && cd fc-game && npm start
 
 [AGENTS.md](AGENTS.md) 说明游戏运行逻辑、赛道路线、Agent 开发流程和后续开发建议。
 
-使用 Codex 开发时，在 Codex 中打开克隆的 `fc-game` 目录，或在该目录执行 `codex`（需已安装 Codex CLI 并登录）。仓库自带 [apex-rally-dev 技能](.agents/skills/apex-rally-dev/SKILL.md)，无需复制到个人技能目录。在新会话输入以下示例即可开始。
+### 用 Codex 开发
 
-```text
-$apex-rally-dev 检查车库选车和键盘发车流程，运行相关测试。
+已安装并登录 Codex CLI 的开发者，也可以直接从新目录克隆并启动开发会话。
+
+```sh
+git clone https://github.com/v1xingyue/fc-game.git && cd fc-game && codex '使用 $apex-rally-dev 启动游戏，了解项目结构，等待我的开发任务。'
 ```
+
+如果已经克隆，在 Codex 中打开仓库根目录，或在该目录执行 `codex`。确认信任该项目后，在新会话输入 `$` 选择技能。五套技能随 Git 分发，无需另装到个人目录。
+
+| 技能 | 可直接输入的任务 |
+| --- | --- |
+| [`$apex-rally-dev`](.agents/skills/apex-rally-dev/SKILL.md) | 启动游戏，定位漂移充能逻辑 |
+| [`$threejs-game-dev`](.agents/skills/threejs-game-dev/SKILL.md) | 设计一辆新车，在车库与赛道验证模型和镜头 |
+| [`$ui-ux-pro-max`](.agents/skills/ui-ux-pro-max/SKILL.md) | 检查窄屏菜单、焦点和触屏交互 |
+| [`$apex-rally-test`](.agents/skills/apex-rally-test/SKILL.md) | 测试键盘选车、增压与离线启动 |
+| [`$apex-rally-pages`](.agents/skills/apex-rally-pages/SKILL.md) | 核对 gh-pages 的发布状态和线上版本 |
+
+Three.js 技能包含 13 份项目参考。UI 检索使用仓库里的 Python 3 标准库脚本和 CSV，无需 API 密钥。安装 Python 3 后可运行 `node scripts/check-skills.mjs` 检查技能文件、参考链接与检索功能。仅启动游戏无需 Python 或 Codex。
 
 ## 车库与键盘导航
 

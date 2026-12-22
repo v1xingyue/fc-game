@@ -1,0 +1,4 @@
+interface:
+  display_name: "赛车浏览器测试"
+  short_description: "复现驾驶和菜单问题，验证 Playwright 网页与离线游戏回归测试"
+  default_prompt: "使用 $apex-rally-test 复现选车后重开比赛，验证网页和离线版。"

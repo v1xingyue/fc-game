@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub Pages 发布"
+  short_description: "检查赛车项目的分支发布流程、线上版本、离线资源和部署故障"
+  default_prompt: "使用 $apex-rally-pages 核对当前线上版本与 main 提交，并检查最近一次构建。"

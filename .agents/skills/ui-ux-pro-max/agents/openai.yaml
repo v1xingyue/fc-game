@@ -1,0 +1,4 @@
+interface:
+  display_name: "游戏界面与交互"
+  short_description: "检索本地界面设计资料，检查游戏菜单、键盘焦点、动效和移动端布局"
+  default_prompt: "使用 $ui-ux-pro-max 检查车库和暂停面板在键盘与触屏上的可用性。"

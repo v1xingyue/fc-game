@@ -1,0 +1,4 @@
+interface:
+  display_name: "Three.js 游戏开发"
+  short_description: "使用 React Three Fiber 开发赛车模型、镜头、模拟和特效"
+  default_prompt: "使用 $threejs-game-dev 检查新车在车库、追尾和车内视角中的一致性。"
