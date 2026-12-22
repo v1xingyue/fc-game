@@ -14,7 +14,7 @@
 1. **输入与界面**。src/App.tsx 收集事件。菜单由 src/navigation.ts 管理按钮焦点，方向键移动，Enter 或空格确认，Esc 返回。对话框优先，关闭后恢复入口焦点。比赛中 WASD 或方向键驾驶，Shift 手刹，空格增压。新增按钮同时验证键盘和触屏，避免一次确认触发下一界面的操作。
 2. **状态与时间**。src/game.ts 的 Zustand 状态控制 `menu → intro → count → race → finish → results`。暂停、车库和指南是附加状态。键位集合 keys 与每帧更新的 car 独立于 React 渲染。src/World.tsx 在 useFrame 限制单帧时间，并拆为每步最多 0.01 秒的 step(dt)。暂停时停止推进，重开时检查速度、计时、能量、碰撞与声音是否重置。
 3. **驾驶与反馈**。src/handling.ts 的 drive 计算转向、侧滑、抓地力和增压。car.d 是沿赛道的米数，car.x 是横向偏移，car.v 用米每秒，界面显示时乘 3.6。角度用弧度，时间用秒。有效漂移按距离和侧滑角蓄能，满格后可等待直道最多 1.75 秒，增压持续 3 秒。手刹、刹车、路肩和碰撞都可能中断增压。碰撞、翻滚、飞跃、冲线与成绩写入由 game.ts 处理。
-4. **表现**。src/World.tsx 将赛道坐标映射到 Three.js 场景，更新车轮、镜头和特效。src/car.ts 的模型供赛道与 src/Preview.tsx 共用。车库按车号保存选择，当前两车共用操控参数。新增车型时检查车号、数组映射、引擎盖、驾驶舱、刹车灯和尾焰。音频在 src/sound.ts，天气和视觉反馈分别见 src/climate.ts、src/effects.ts。
+4. **表现**。src/World.tsx 将赛道坐标映射到 Three.js 场景，更新车轮、镜头和特效。src/car.ts 的模型供赛道与 src/Preview.tsx 共用。车型在 src/vehicles.ts 注册，车库按车号保存选择。当前五车共用操控参数。新增车型时检查车号、预览、引擎盖、驾驶舱、刹车灯和尾焰。音频在 src/sound.ts，天气和视觉反馈分别见 src/climate.ts、src/effects.ts。
 
 ## SS 01 路线与赛道编辑
 
@@ -40,7 +40,7 @@
 
 | 改动 | 验证命令或场景 |
 | --- | --- |
-| 车库、焦点、键位 | `node scripts/keyboard.mjs`，只用键盘选车、发车、暂停和返回，检查刷新后选车记忆 |
+| 车库、焦点、键位 | `node scripts/keyboard.mjs`，只用键盘选车、发车、暂停和返回，检查刷新后选车记忆。逐车测试用 `node scripts/fleet.mjs` |
 | 手感、漂移、增压 | `node scripts/boost.mjs`，验证未满格、满格、刹车中断和触屏 |
 | 赛道、结算、天气 | `node scripts/stage.mjs`、`node scripts/effects.mjs`，检查重开、记录、翻滚恢复 |
 | 模型、镜头、布局 | `node scripts/look.mjs race`，检查各视角，并核对窄屏和横屏 |

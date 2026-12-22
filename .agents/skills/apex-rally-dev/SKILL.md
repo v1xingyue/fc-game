@@ -9,7 +9,7 @@ description: 在 fc-game 仓库开发和调试巅峰飞驰（Apex Rally）。适
 
 ## 选取修改位置
 
-- 新车或涂装先看 src/game.ts 的 vehicles 和本地保存的车号。src/car.ts 的 buildCar 同时供 src/Preview.tsx 与 src/World.tsx 使用。两处模型数组顺序要匹配 vehicles。当前第二款用 coupe 布尔值区分，增加第三款时改用稳定车型标识，并核对 src/Interior.tsx 的引擎盖。保留车轮、刹车灯和增压尾焰的独立动画。
+- 新车或涂装先看 src/vehicles.ts 的车辆配置。车号是存档标识，kind 决定车体。src/car.ts 的 createFleet 分别为 src/Preview.tsx 与 src/World.tsx 按需创建模型。核对 src/Interior.tsx 的引擎盖与驾驶舱，保留车轮、刹车灯和增压尾焰的独立动画。用 node scripts/fleet.mjs 和 node scripts/fleet.mjs offline 逐车测试。
 - 物理和充能在 src/handling.ts，比赛阶段、重开和计时在 src/game.ts。src/World.tsx 在 useFrame 中将时间拆成至多 0.01 秒的子步。修改驾驶手感时按时间步计算，检查重开和暂停是否残留按键或增压状态。
 - 菜单与驾驶输入在 src/App.tsx 分流。src/navigation.ts 优先操作当前对话框，data-menu 标识菜单，data-row 组合同行按钮，data-default 指定初始焦点。验证空格确认不会触发比赛增压，Esc 返回后焦点可见。检查 src/style.css 的横屏、竖屏和触屏布局。
 - 道路与路书在 src/road.ts，地形网格在 src/terrain.ts，天气在 src/climate.ts 与 src/effects.ts。修改里程时核对路书、终点和最佳成绩存储键。

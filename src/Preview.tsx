@@ -1,9 +1,10 @@
 import {Canvas,useFrame,useLoader} from '@react-three/fiber'
 import {useMemo,useRef} from 'react'
 import * as T from 'three'
-import {buildCar,makeShadow} from './car'
+import type {Vehicle} from './vehicles'
+import {createFleet,makeShadow} from './car'
 
-function Showroom({vehicle}:{vehicle:number}){
+function Showroom({vehicle}:{vehicle:Vehicle}){
  const map=useLoader(T.TextureLoader,'./sky.png')
  const turntable=useRef<T.Group>(null)
  const {cars,shadow}=useMemo(()=>{
@@ -11,7 +12,7 @@ function Showroom({vehicle}:{vehicle:number}){
   env.colorSpace=T.SRGBColorSpace
   env.mapping=T.EquirectangularReflectionMapping
   env.needsUpdate=true
-  return {cars:[buildCar(env),buildCar(env,true)],shadow:makeShadow()}
+  return {cars:createFleet(env),shadow:makeShadow()}
  },[map])
  useFrame(({camera,size},dt)=>{
   const distance=Math.max(7.7,11.7*size.height/size.width)
@@ -25,10 +26,10 @@ function Showroom({vehicle}:{vehicle:number}){
   <directionalLight position={[-4,3,-4]} intensity={3} color="#81dfff"/>
   <group ref={turntable} rotation-y={1.08}>
    <primitive object={shadow}/>
-   <primitive object={cars[vehicle].body}/>
+   <primitive object={cars(vehicle).body}/>
   </group>
  </>
 }
-export default function Preview({vehicle}:{vehicle:number}){
+export default function Preview({vehicle}:{vehicle:Vehicle}){
  return <Canvas dpr={[1,1.5]} camera={{fov:29}}><Showroom vehicle={vehicle}/></Canvas>
 }

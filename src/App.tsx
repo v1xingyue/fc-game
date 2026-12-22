@@ -4,7 +4,8 @@ import {Warehouse,Zap,SkipForward,Volume2,VolumeX,Maximize,Minimize,Trophy,FlagT
 import {songs,trackCredit} from './sound'
 import {boostDuration} from './handling'
 import {focusMenu,navigate} from './navigation'
-import {vehicles,chooseVehicle,nextSong,requestBoost,useGame,car,start,menu,pause,cameraMode,mute,music,changeWeather,clock,keys} from './game'
+import {vehicles} from './vehicles'
+import {chooseVehicle,nextSong,requestBoost,useGame,car,start,menu,pause,cameraMode,mute,music,changeWeather,clock,keys} from './game'
 import {length,notes,sectors,sectorAt} from './road'
 import '@fontsource/barlow-condensed/latin-600.css'
 import '@fontsource/barlow-condensed/latin-800-italic.css'
@@ -107,7 +108,7 @@ function MainMenu(){
    <button className="secondary" onClick={()=>useGame.setState({garage:true})}><Warehouse/>车库</button>
    <button className="secondary" onClick={()=>useGame.setState({guide:true})}><Gamepad2/>操作指南</button>
   </div>
-  <div className="menu-help"><b>#{vehicles[vehicle].number}　{vehicles[vehicle].name}</b>　 ↑ ↓ ← → 选择　 Enter / 空格 确认</div>
+  <div className="menu-help"><b>#{vehicle.number}　{vehicle.name}</b>　 ↑ ↓ ← → 选择　 Enter / 空格 确认</div>
  </main>
  <footer><div className="stage">
  <div className="stage-name"><b>SS 01</b>雪岭天路</div>
@@ -117,16 +118,15 @@ function MainMenu(){
 }
 function Garage(){
  const vehicle=useGame(s=>s.vehicle)
- const [preview,setPreview]=useState(vehicle)
- const model=vehicles[preview]
+ const [model,setPreview]=useState(vehicle)
  return <div className="garage" role="dialog" aria-label="车库">
   <header><Logo/><Icon label="返回主菜单" action={()=>useGame.setState({garage:false})}><X/></Icon></header>
   <div className="spec" aria-live="polite"><b>车库　 /　 {model.style}</b><h2><em style={{color:model.color}}>#{model.number}</em> {model.name}</h2></div>
-  <div className="studio"><Suspense fallback={<p>正在载入赛车…</p>}><Preview vehicle={preview}/></Suspense></div>
+  <div className="studio"><Suspense fallback={<p>正在载入赛车…</p>}><Preview vehicle={model}/></Suspense></div>
   <div className="picker">
-   <div data-row>{vehicles.map((v,i)=><button key={v.number} data-default={i===vehicle?'':undefined}
-    aria-pressed={vehicle===i} onFocus={()=>setPreview(i)} onClick={()=>chooseVehicle(i)}>
-    <strong style={{color:v.color}}>{v.number}</strong>{v.name}<small>{vehicle===i?'已选用':'选用'}</small>
+   <div data-row>{vehicles.map(v=><button key={v.number} data-default={v===vehicle?'':undefined}
+    aria-pressed={vehicle===v} onFocus={()=>setPreview(v)} onClick={()=>chooseVehicle(v)}>
+    <strong style={{color:v.color}}>{v.number}</strong><span>{v.name}</span><small>{vehicle===v?'已选用':'选用'}</small>
    </button>)}</div>
    <span>← → 预览　 Enter / 空格 选用　 Esc 返回</span>
   </div>

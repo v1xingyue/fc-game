@@ -1,3 +1,4 @@
+import {vehicleByNumber,type Vehicle} from './vehicles'
 import {create} from 'zustand'
 import {boostState,drive,cancelBoost} from './handling'
 import {length,notes,jumps,elevation} from './road'
@@ -6,19 +7,12 @@ import {sound,songs} from './sound'
 export type Phase='menu'|'intro'|'count'|'race'|'finish'|'results'
 const bestKey='apex-ss01-'+length
 const getBest=()=>{try{return Number(localStorage.getItem(bestKey))||0}catch{return 0}}
-export const vehicles=[
- {number:'07',name:'赤峰',style:'四门拉力赛车',color:'#ff571c'},
- {number:'23',name:'极光',style:'宽体双门轿跑',color:'#55f5d8'}
-] as const
 const vehicleKey='apex-vehicle'
-function savedVehicle(){
- try{
-  const number=localStorage.getItem(vehicleKey)
-  return Math.max(0,vehicles.findIndex(v=>v.number===number))
- }catch{return 0}
+function savedVehicle():Vehicle{
+ try{return vehicleByNumber(localStorage.getItem(vehicleKey))}catch{return vehicleByNumber(null)}
 }
-export function chooseVehicle(vehicle:number){
- try{localStorage.setItem(vehicleKey,vehicles[vehicle].number)}catch{/* Session only */}
+export function chooseVehicle(vehicle:Vehicle){
+ try{localStorage.setItem(vehicleKey,vehicle.number)}catch{/* Session only */}
  useGame.setState({vehicle,garage:false})
 }
 export const useGame=create(()=>({vehicle:savedVehicle(),fullMap:false,garage:false,phase:'menu' as Phase,paused:false,guide:false,muted:false,musicOff:false,track:0,forecast:forecasts[0] as Forecast,view:0,best:getBest(),record:false,ready:false}))

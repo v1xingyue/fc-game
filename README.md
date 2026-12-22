@@ -1,6 +1,6 @@
 # 巅峰飞驰 · APEX RALLY
 
-一款可在浏览器运行的 3D 山地拉力计时游戏。驾驶 07 号「赤峰」或 23 号「极光」，在 15.80 公里的雪岭天路穿过峡谷、冰脊和隧道。支持键盘、触屏和断网游玩。
+一款可在浏览器运行的 3D 山地拉力计时游戏。从五台原创赛车中选一台，在 15.80 公里的雪岭天路穿过峡谷、冰脊和隧道。支持键盘、触屏和断网游玩。
 
 [在线开赛](https://v1xingyue.github.io/fc-game/) · [单文件离线版](https://v1xingyue.github.io/fc-game/Apex-Rally.html) · [参与开发](CONTRIBUTING.md) · [游戏制作路线图](https://v1xingyue.github.io/fc-game/roadmap/) · [反馈问题](https://github.com/v1xingyue/fc-game/issues/new/choose) · [资源署名](CREDITS.md)
 
@@ -56,11 +56,19 @@ Three.js 技能包含 13 份项目参考。UI 检索使用仓库里的 Python 3 
 
 ## 车库与键盘导航
 
-主菜单默认选中「开始比赛」。按 → 选中「车库」，按 Enter 或空格进入。用 ← → 预览旋转的 3D 赛车，确认后保存选择并返回主菜单，按 Esc 放弃预览。07 号「赤峰」为白橙四门拉力赛车，23 号「极光」为蓝绿宽体双门轿跑。两车共用驾驶参数和赛段纪录。
+主菜单默认选中「开始比赛」。按 → 选中「车库」，按 Enter 或空格进入。用 ← → 预览旋转的 3D 赛车，确认后保存选择并返回主菜单，按 Esc 放弃预览。五辆车共用驾驶参数和赛段纪录。
+
+| 车号 | 车型 | 外观特征 |
+| --- | --- | --- |
+| 07 赤峰 | 四门拉力赛车 | 白橙涂装、高位尾翼 |
+| 23 极光 | 宽体双门轿跑 | 蓝绿涂装、贯穿式尾灯 |
+| 36 闪电 | 两厢拉力赛车 | 黄黑条纹、四盏辅助灯、车顶尾翼 |
+| 58 山魈 | 越野竞速皮卡 | 绿色单排车身、货斗防滚架、绑带备胎 |
+| 91 烈焰 | 复古 GT 跑车 | 红白双条纹、鸭尾、四圆尾灯 |
 
 菜单用 ↑ ↓ 切换行，← → 切换同行按钮，Enter 或空格确认。Esc 关闭弹窗，暂停时按 Esc 继续。操作指南在小屏幕上可用 ↑ ↓ 翻页。
 
-![车库中展示的 23 号极光](docs/garage.jpg)
+![五车车库中的 91 号烈焰](docs/garage.jpg)
 
 ## 雪岭天路
 
@@ -136,6 +144,9 @@ node scripts/offline-music.mjs
 # 验证菜单导航、选车记忆和键盘发车
 node scripts/keyboard.mjs
 node scripts/keyboard.mjs offline
+# 逐车验证车库、选车存档、上赛道和车内视角
+node scripts/fleet.mjs
+node scripts/fleet.mjs offline
 ```
 
 ## 许可与资源

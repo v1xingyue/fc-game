@@ -45,6 +45,8 @@ jobs:
           curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5173/ -o /dev/null
           node scripts/keyboard.mjs
           node scripts/boost.mjs
+      - name: Verify garage and driving views for every car
+        run: node scripts/fleet.mjs offline
       - name: Test offline build
         run: pnpm run test:offline
       - uses: actions/upload-artifact@v7

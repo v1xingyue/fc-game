@@ -4,7 +4,7 @@ import * as T from 'three'
 import {car,step,useGame,clamp} from './game'
 import {point,slope,heading} from './road'
 import {buildTrack,paint} from './terrain'
-import {buildCar,makeShadow} from './car'
+import {createFleet,makeShadow} from './car'
 import {weather as w} from './climate'
 import {climateUniforms,sceneEffects,skyColor} from './effects'
 import {sound} from './sound'
@@ -72,25 +72,25 @@ function Scene(){
  const stage=useMemo(()=>{
   map.colorSpace=T.SRGBColorSpace
   const env=map.clone();env.mapping=T.EquirectangularReflectionMapping;env.needsUpdate=true
-  const world=buildTrack(map),racers=[buildCar(env),buildCar(env,true)],sky=makeSky(map),shadow=makeShadow(),dust=dustSystem()
+  const world=buildTrack(map),racers=createFleet(env),sky=makeSky(map),shadow=makeShadow(),dust=dustSystem()
   const root=new T.Group(),effects=sceneEffects()
   root.add(effects.group)
   const sun=new T.DirectionalLight(0xffd098,2.2);sun.position.set(38,31,-26)
   const fill=new T.HemisphereLight(0xfff0ed,0x988171,1.57)
-  root.add(world,...racers.map(r=>r.body),shadow,dust.group,sky,sun,fill)
+  root.add(world,shadow,dust.group,sky,sun,fill)
   return {effects,root,world,racers,sky,shadow,dust,sun,fill}
  },[map])
+ const vehicle=useGame(s=>s.vehicle)
+ const racer=stage.racers(vehicle)
  useEffect(()=>{useGame.setState({ready:true})},[])
  useFrame(({camera},delta)=>{
-  const {world,racers,sky,shadow,dust,sun,fill}=stage
-  const {phase,paused,view,vehicle}=useGame.getState()
+  const {world,sky,shadow,dust,sun,fill}=stage
+  const {phase,paused,view}=useGame.getState()
   if(paused||phase==='menu'||phase==='results')return
   let dt=Math.min(.15,delta)
   const elapsed=dt
   while(dt>0){const sub=Math.min(dt,1/100);step(sub);dt-=sub}
   const c=car,a=heading(c.d),pitch=slope(c.d),p=point(c.d,c.x)
-  const racer=racers[vehicle]
-  for(const other of racers)if(other!==racer)other.body.visible=false
   const {body,wheels,glow,hot}=racer
   const isDrive=phase==='race'||phase==='count'
   const inTunnel=w.tunnel
@@ -166,7 +166,7 @@ function Scene(){
   cam.lookAt(target);cam.rotateZ(isDrive?c.tilt*.38+shake*.032:0)
   cam.fov=fov+c.surge*7+3.5*c.sliding+Math.min(c.air*2,6);cam.updateProjectionMatrix();sky.position.copy(cam.position)
  })
- return <><fogExp2 attach="fog" args={['#ebc3a2',.0056]}/><primitive object={stage.root}/></>
+ return <><fogExp2 attach="fog" args={['#ebc3a2',.0056]}/><primitive object={stage.root}/><primitive object={racer.body}/></>
 }
 export default function World(){
  const mode=useGame(s=>s.phase==='menu'||s.phase==='results'||s.paused?'never':'always')
