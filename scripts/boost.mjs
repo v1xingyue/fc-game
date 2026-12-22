@@ -19,6 +19,12 @@ try{
   if(index)await p.keyboard.press('n')
   await p.waitForFunction(i=>s.sound.playing===i&&s.sound.player?.buffer.duration>110,index%count)
  }
+ for(const key of ['ShiftLeft','ShiftRight']){
+  await p.keyboard.down(key)
+  assert(await p.evaluate(()=>g.keys.has('hand')))
+  await p.keyboard.up(key)
+  assert(await p.evaluate(()=>!g.keys.has('hand')))
+ }
  const full=await p.evaluate(()=>{
   const {useGame,step,car,keys,requestBoost}=g
   useGame.setState({phase:'race'})
@@ -38,7 +44,7 @@ try{
   return {charge:car.charge,drift:car.totalDrift,collisions:car.collisions}
  })
  console.log(full);assert.equal(full.charge,1);assert.equal(full.collisions,0)
- await p.keyboard.press('Shift')
+ await p.keyboard.press('Space')
  await p.waitForFunction(()=>g.car.boost>0)
  await p.waitForTimeout(340)
  await p.screenshot({path:'/tmp/apex-turbo.jpg',quality:89})

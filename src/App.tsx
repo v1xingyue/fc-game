@@ -10,7 +10,7 @@ import '@fontsource/barlow-condensed/latin-800-italic.css'
 import {Interior} from './Interior'
 import './style.css'
 const World=lazy(()=>import('./World'))
-const bind:Record<string,string>={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'hand'}
+const bind:Record<string,string>={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',ShiftLeft:'hand',ShiftRight:'hand'}
 function listen(){
  const down=(e:KeyboardEvent)=>{
   if(e.metaKey||e.altKey||e.ctrlKey)return
@@ -18,6 +18,7 @@ function listen(){
   if(guide){if(e.code==='Escape')useGame.setState({guide:false});return}
   if(e.code==='Enter'&&document.activeElement instanceof HTMLButtonElement)return
   if(bind[e.code]){e.preventDefault();if(!paused)keys.add(bind[e.code])}
+  if(e.code==='Space')e.preventDefault()
   if(e.repeat)return
   switch(e.code){
    case 'Enter':
@@ -34,7 +35,7 @@ function listen(){
    case 'KeyM':mute();break
    case 'KeyB':music();break
    case 'KeyN':nextSong();break
-   case 'ShiftLeft':case 'ShiftRight':requestBoost();break
+   case 'Space':requestBoost();break
    case 'KeyT':changeWeather();break
    case 'KeyR':if(phase!=='menu')start(true)
   }
@@ -102,10 +103,10 @@ const closeGuide=()=>useGame.setState({guide:false})
 function Guide(){
  return <div className="shade" onClick={closeGuide}><section onClick={e=>e.stopPropagation()} role="dialog" aria-label="操作指南">
  <div className="row"><h2>操作指南</h2><Icon label="关闭" action={closeGuide}><X/></Icon></div>
- {['加速|W|↑','刹车|S|↓','左右转向|A D|← →','手刹漂移|Space','释放超增压|Shift','切换配乐|N','切换视角|C','暂停 / 继续|Esc','重新发车|R','切换天气|T','配乐 / 全部声音|B|M'].map(t=>{
+ {['加速|W|↑','刹车|S|↓','左右转向|A D|← →','手刹漂移|Shift','释放超增压|Space','切换配乐|N','切换视角|C','暂停 / 继续|Esc','重新发车|R','切换天气|T','配乐 / 全部声音|B|M'].map(t=>{
  const [label,...bindings]=t.split('|')
  return <div className="line" key={t}>{label}<div>{bindings.map(b=><kbd key={b}>{b}</kbd>)}</div></div>})}
- <p>转向时短按手刹起漂，松开后反打回正。漂移积攒超增压，满格后在直道按 Shift 或点能量条，持续 3 秒。刹车、碰撞和驶入路肩会中断加速。</p>
+ <p>转向时短按手刹起漂，松开后反打回正。漂移积攒超增压，满格后在直道按空格或点能量条，持续 3 秒。刹车、碰撞和驶入路肩会中断加速。</p>
  <button className="primary" onClick={closeGuide}>知道了</button>
  </section></div>
 }
@@ -139,7 +140,7 @@ function Driving(){
  <b>{n.label}</b><span>{n.at>c.d?Math.ceil(n.at-c.d)+' M':n.label.endsWith('2')?'减速':'通过'}</span></div>}
  <div className="effect-label">{c.rolling>0?'翻滚':c.air>.2?'飞跃':c.hit>.45?'碰撞':c.boost>0?'超增压':c.driftHold>0&&c.driftM>=2?'漂移　'+Math.round(c.driftM)+' M':c.charge===1&&c.canFire?'超增压就绪':''}</div>
  <div className="speed"><BoostMeter/><div><em>{c.gear}</em><strong>{String(Math.round(c.v*3.6)).padStart(3,'0')}</strong><span>KM/H</span></div><div className="rev"><i style={{width:c.rpm*100+'%'}}/></div></div>
- <div className="hints"><kbd>W A S D</kbd>驾驶　 <kbd>Space</kbd>手刹　 <kbd>Shift</kbd>超增压　 <kbd>C</kbd>视角</div>
+ <div className="hints"><kbd>W A S D</kbd>驾驶　 <kbd>Shift</kbd>手刹　 <kbd>Space</kbd>超增压　 <kbd>C</kbd>视角</div>
  <div className="touch"><div><Touch id="left"><ChevronLeft/></Touch><Touch id="right"><ChevronRight/></Touch></div><div><Touch id="hand">手刹</Touch><Touch id="down"><ArrowDown/></Touch><Touch id="up"><ArrowUp/></Touch></div></div>
  </div>
 }
