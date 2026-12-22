@@ -22,8 +22,8 @@ try{
  }
  const buttons=page.locator('.picker button')
  await press('ArrowRight','ArrowRight','Enter')
- assert.equal(await buttons.count(),vehicles.length)
  await page.locator('.studio canvas').waitFor()
+ assert.equal(await buttons.count(),vehicles.length)
  for(const v of vehicles){
   assert.match(await page.locator('.spec').innerText(),new RegExp(v.name))
   await snap('car-'+v.number)
