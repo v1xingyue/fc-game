@@ -120,7 +120,7 @@ function MainMenu(){
  </main>
  <footer><div className="stage">
  <div className="stage-name"><b>{stage.code}</b>{stage.name}</div>
- <div className="info"><span><Route/>{(stage.road.length/1000).toFixed(2)} KM</span><i/><span><MountainSnow/>{stage.cityStyle?'铺装路面':'砂石路面'}</span><i/><WeatherSwitch/></div>
+ <div className="info"><span><Route/>{(stage.road.length/1000).toFixed(2)} KM</span><i/><span><MountainSnow/>{stage.road.frame?'高架轨道':stage.cityStyle?'铺装路面':'砂石路面'}</span><i/><WeatherSwitch/></div>
  </div><div className="best"><span><Trophy/>个人最佳</span><strong>{best?clock(best):'--:--.---'}</strong></div></footer>
  </div>
 }
@@ -205,7 +205,7 @@ function Driving(){
  <div className="tools"><Icon label={'视角 · '+['追尾','引擎盖','驾驶舱'][view]} action={cameraMode}><Camera/></Icon><Display/><Icon label="暂停" action={()=>pause(true)}><Pause/></Icon></div>
  <StageMap distance={c.d} offset={c.x} drift={c.drift}/>
  {phase==='count'?<div className="center"><strong key={Math.ceil(5-c.elapsed)}>{Math.ceil(5-c.elapsed)}</strong><span>按住油门准备发车</span></div>:c.elapsed<.8?<div className="center"><strong>GO!</strong></div>:n&&c.d<n.end&&<div className={'note '+(n.label.endsWith('2')?'warning':'')}>
- {n.dir?(n.dir===1?<ArrowUpRight/>:<ArrowUpLeft/>):n.id===8?<FlagTriangleRight/>:<ArrowUp/>}
+ {n.dir?(n.dir===1?<ArrowUpRight/>:<ArrowUpLeft/>):n.id===8?<FlagTriangleRight/>:n.id===13?<ArrowDown/>:<ArrowUp/>}
  <b>{n.label}</b><span>{n.at>c.d?Math.ceil(n.at-c.d)+' M':n.label.endsWith('2')?'减速':'通过'}</span></div>}
  <div className="effect-label">{c.rolling>0?'翻滚':c.air>.2?'飞跃':c.hit>.45?'碰撞':c.boost>0?'超增压':c.driftHold>0&&c.driftM>=2?'漂移　'+Math.round(c.driftM)+' M':c.charge===1&&c.canFire?'超增压就绪':''}</div>
  <div className="speed"><BoostMeter/><div><em>{c.gear}</em><strong>{String(Math.round(c.v*3.6)).padStart(3,'0')}</strong><span>KM/H</span></div><div className="rev"><i style={{width:c.rpm*100+'%'}}/></div></div>

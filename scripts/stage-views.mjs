@@ -41,7 +41,15 @@ try{
    await page.screenshot({path:join(output,id+'-'+label+'.jpg'),quality:91,animations:'disabled'})
   }
   await capture('grid',0)
-  if(!args.includes('--grid')){
+  if(!args.includes('--grid')&&road.frame){
+   await capture('loop',130)
+   await capture('vertical',280)
+   await capture('inverted',380)
+   await capture('hood',2180,1)
+   await capture('roll',2785,2,'雷雨')
+   await capture('drop',4030)
+   await capture('finish',road.length-80)
+  }else if(!args.includes('--grid')){
    const corner=road.notes.find(n=>n.at>road.sectors[2].at&&n.dir&&n.label.endsWith('2'))
    await capture('street',55)
    await capture('bend',corner.at-60)

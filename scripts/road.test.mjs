@@ -40,11 +40,11 @@ test('centreline samples stay continuous through the finish camera runout',()=>{
 
 test('city stages have independent records, continuous geometry and usable road grades',async()=>{
  const {stages,recordKey,stageById}=await import('../src/stages.ts')
- assert.deepEqual(stages.slice(1).map(stage=>stage.city),['北京','上海','广州','重庆','深圳'])
+ assert.deepEqual(stages.filter(stage=>stage.cityStyle).map(stage=>stage.city),['北京','上海','广州','重庆','深圳'])
  assert.equal(new Set(stages.map(recordKey)).size,stages.length)
  assert.equal(recordKey(stages[0]),'apex-ss01-15800')
  assert.equal(stageById('missing'),stages[0])
- for(const stage of stages.slice(1)){
+ for(const stage of stages.filter(stage=>stage.cityStyle)){
   const {road}=stage
   assert.equal(stageById(stage.id),stage)
   assert.equal(road.length,15000,stage.name)
@@ -71,5 +71,32 @@ test('city stages have independent records, continuous geometry and usable road 
    if(index)assert(road.notes[index-1].end<=note.at,stage.name)
   }
   assert.equal(road.notes.at(-1).end,road.length)
+ }
+})
+
+test('sky rail keeps the deck, car and camera aligned through five inversions',async()=>{
+ const {stageById}=await import('../src/stages.ts')
+ const {road}=stageById('sky-rail')
+ assert.equal(road.length,5200)
+ const loops=road.notes.filter(n=>n.id===10),rolls=road.notes.filter(n=>n.id===11)
+ assert.equal(loops.length,3)
+ assert.equal(rolls.length,2)
+ for(const {at,end} of [...loops,...rolls]){
+  const d=(at+end)/2
+  assert(road.point(d,0,1).y<road.elevation(d)-.2)
+  for(const s of [at,end])assert(Math.abs(road.point(s,1).y-road.elevation(s))<1e-6)
+ }
+ for(const {at,end} of loops){
+  assert(road.point(at).distanceTo(road.point(end))>25)
+  assert(road.elevation((at+end)/2)-road.elevation(at)>120)
+ }
+ assert(road.elevation(3780)-road.elevation(4360)>370)
+ for(let i=1;i<road.notes.length;i++)assert(road.notes[i-1].end<=road.notes[i].at)
+ for(let d=-55;d<=road.length+100;d++){
+  const a=road.point(d),b=road.point(d+1)
+  assert(Math.abs(a.distanceTo(b)-1)<1e-6)
+  assert(road.frame(d).angleTo(road.frame(d+1))<.04)
+  assert(Math.abs(road.point(d,-7).distanceTo(road.point(d,7))-14)<1e-6)
+  assert(Number.isFinite(road.slope(d)))
  }
 })

@@ -1,3 +1,4 @@
+import {skyTrack} from './skyTrack'
 import {Canvas,useFrame,useLoader} from '@react-three/fiber'
 import {useMemo,useEffect} from 'react'
 import * as T from 'three'
@@ -10,13 +11,14 @@ import {createFleet,makeShadow} from './car'
 import {weather as w} from './climate'
 import {climateUniforms,sceneEffects,skyColor} from './effects'
 import {sound} from './sound'
-function makeSky(map:T.Texture){
+function makeSky(map:T.Texture,offshore=false){
  const geo=new T.SphereGeometry(890,60,32)
  const m=new T.ShaderMaterial({
-  side:T.BackSide,depthWrite:false,uniforms:{...climateUniforms,image:{value:map}},
+  side:T.BackSide,depthWrite:false,uniforms:{...climateUniforms,offshore:{value:offshore},image:{value:map}},
   vertexShader:`varying vec3 vDir;
   void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:skyColor+`uniform sampler2D image;
+  uniform bool offshore;
   varying vec3 vDir;
   void main(){
     vec3 d=normalize(vDir);
@@ -24,7 +26,9 @@ function makeSky(map:T.Texture){
     float v=.412+asin(d.y)*.88;
     vec3 col=texture2D(image,vec2(1.-abs(mod(u,2.)-1.),clamp(v,.001,.999))).rgb;
     col=mix(col,vec3(.035,.10,.14),smoothstep(.94,1.28,v));
-    gl_FragColor=vec4(tintSky(col,d),1.);
+    col=tintSky(col,d);
+    if(offshore)col=mix(vec3(.831,.546,.361),col,smoothstep(-.055,.085,d.y));
+    gl_FragColor=vec4(col,1.);
     #include <colorspace_fragment>
   }`
  })
@@ -86,13 +90,13 @@ function disposeScene(root:T.Object3D,sky:T.Texture,env:T.Texture){
  for(const texture of textures)texture.dispose()
 }
 function Scene({course}:{course:Stage}){
- const {point,slope,heading}=course.road
+ const {point,slope,heading,frame}=course.road
  const map=useLoader(T.TextureLoader,'./sky.png')
  const stage=useMemo(()=>{
   map.colorSpace=T.SRGBColorSpace
   const panorama=course.cityStyle?cityPanorama(course.cityStyle,map.image,paint):map
   const env=panorama.clone();env.mapping=T.EquirectangularReflectionMapping;env.needsUpdate=true
-  const world=buildTrack(panorama,course),racers=createFleet(env),sky=makeSky(panorama),shadow=makeShadow(),dust=dustSystem(course.road)
+  const world=frame?skyTrack(course.road):buildTrack(panorama,course),racers=createFleet(env),sky=makeSky(panorama,!!frame),shadow=makeShadow(),dust=dustSystem(course.road)
   const root=new T.Group(),effects=sceneEffects(course.road)
   root.add(effects.group)
   const sun=new T.DirectionalLight(0xffd098,2.2);sun.position.set(38,31,-26)
@@ -129,17 +133,34 @@ function Scene({course}:{course:Stage}){
   fill.intensity=inTunnel?.63:1.7-.42*w.fog+w.flash*.86
   fill.color.setRGB(1-w.fog*.52,.87-.21*w.fog,.85+w.fog*.1)
   for(const piece of world.children){
+   if(frame){
+    piece.visible=!piece.name||Math.abs(Number(piece.name)-c.d)<1100
+    continue
+   }
    const offset=Number(piece.name)-c.d;piece.visible=offset<(course.cityStyle?540:350)&&offset> -300
   }
   const shake=(Math.random()-.5)*(c.shake+c.v*.00073)
-  body.position.set(p.x,p.y+c.air+shake*.38+c.compression,p.z)
-  body.rotation.set(c.air>.02?Math.atan(c.vy/Math.max(c.v,1)):pitch+c.pitch,-a-c.drift,c.tilt,'YXZ')
+  const orientation=frame?.(c.d)
+  body.position.set(p.x,p.y,p.z)
+  if(orientation){
+   body.quaternion.copy(orientation)
+   body.translateY(shake*.38+c.compression)
+   body.rotateY(-c.drift);body.rotateX(c.pitch);body.rotateZ(c.tilt)
+  }else{
+   body.position.y+=c.air+shake*.38+c.compression
+   body.rotation.set(c.air>.02?Math.atan(c.vy/Math.max(c.v,1)):pitch+c.pitch,-a-c.drift,c.tilt,'YXZ')
+  }
   const spin=c.rollDir*2*Math.PI*(1-c.rolling)
   if(c.rolling){
    // Rotate around the car's center of mass and clear the ground at each quarter turn.
    const lift=1.32*Math.sin(Math.PI*c.rolling)+.35*Math.abs(Math.sin(spin))
-   body.rotation.set(pitch+.12*Math.sin(spin),-a-c.drift,spin,'YXZ')
-   body.position.y+=.78+lift
+   if(orientation){
+    body.quaternion.copy(orientation);body.translateY(.78+lift)
+    body.rotateY(-c.drift);body.rotateX(.12*Math.sin(spin));body.rotateZ(spin)
+   }else{
+    body.rotation.set(pitch+.12*Math.sin(spin),-a-c.drift,spin,'YXZ')
+    body.position.y+=.78+lift
+   }
    body.translateY(-.78)
   }
   body.visible=!isDrive||view===0||!!c.rolling
@@ -151,10 +172,14 @@ function Scene({course}:{course:Stage}){
   }
   racer.exhaust(c.surge,c.time)
   glow.opacity=c.brake?1.8:.63;hot.color.set(c.brake?'#ffffa5':'#ffad87')
-  shadow.position.set(p.x,p.y+.049,p.z)
-  shadow.rotation.set(pitch,-a-c.drift,0,'YXZ')
+  shadow.position.set(p.x,p.y,p.z)
+  if(orientation){
+   shadow.quaternion.copy(orientation);shadow.translateY(.049);shadow.rotateY(-c.drift)
+  }else{
+   shadow.position.y+=.049;shadow.rotation.set(pitch,-a-c.drift,0,'YXZ')
+  }
   shadow.material.opacity= .93/(1+c.air+Math.sin(c.rolling*Math.PI))
-  dust.update(elapsed,(phase==='race'||phase==='finish')&&c.v>4&&c.air<.06&&(!course.cityStyle||w.wet>.2||c.sliding>.32))
+  dust.update(elapsed,(phase==='race'||phase==='finish')&&c.v>4&&c.air<.06&&(!(course.cityStyle||frame)||w.wet>.2||c.sliding>.32))
   const cam=camera as T.PerspectiveCamera
   const mobile=cam.aspect<.95
   let fov=52+c.v*.263+(mobile?14:0)
@@ -183,20 +208,30 @@ function Scene({course}:{course:Stage}){
   }else if(view===0||c.rolling){
    const dist=7.28+c.v*.018+c.surge*.42+(mobile?1.7:0)+Math.sin(c.rolling*Math.PI)*2.9
    const aim=9+c.v*.095
-   const home=point(c.d,clamp(c.x-c.drift*1.4,-4.4,4.4))
-   const y=course.cityStyle?p.y-course.road.elevation(c.d-dist):Math.sin(pitch)*dist*.53
-   cam.position.set(home.x-Math.sin(a)*dist,p.y+2.98+c.v*.011+shake+c.air*.6-y,home.z+Math.cos(a)*dist)
-   const focus=point(c.d+aim,c.x*.94)
-   target.set(focus.x,focus.y+.24+c.air*.48+shake*.37+Math.sin(c.rolling*Math.PI)*1.56,focus.z)
+   if(orientation){
+    look(c.d-dist,clamp(c.x-c.drift*1.4,-4.4,4.4),2.95+c.v*.011+shake,c.d+aim,c.x*.94,.25+Math.sin(c.rolling*Math.PI)*1.56)
+    // Keep the car in frame as the track rises in front of the chase camera.
+    const up=cam.up.set(0,1,0).applyQuaternion(orientation)
+    const rise=(target.x-p.x)*up.x+(target.y-p.y)*up.y+(target.z-p.z)*up.z
+    target.addScaledVector(up,-clamp(rise-.25,0,1.5))
+   }else{
+    const home=point(c.d,clamp(c.x-c.drift*1.4,-4.4,4.4))
+    const y=course.cityStyle?p.y-course.road.elevation(c.d-dist):Math.sin(pitch)*dist*.53
+    cam.position.set(home.x-Math.sin(a)*dist,p.y+2.98+c.v*.011+shake+c.air*.6-y,home.z+Math.cos(a)*dist)
+    const focus=point(c.d+aim,c.x*.94)
+    target.set(focus.x,focus.y+.24+c.air*.48+shake*.37+Math.sin(c.rolling*Math.PI)*1.56,focus.z)
+   }
   }else{
    const x=c.x-(view===2?.32:0)
    look(c.d+.24,x,(view===1?1.29:1.36)+c.air+shake*.46,c.d+16,x+c.drift*4,1.17+c.air)
    fov=(view===1?69:78)+c.v*.19
   }
+  cam.up.set(0,1,0)
+  if(orientation)cam.up.applyQuaternion(orientation)
   cam.lookAt(target);cam.rotateZ(isDrive?c.tilt*.38+shake*.032:0)
   cam.fov=fov+c.surge*7+3.5*c.sliding+Math.min(c.air*2,6);cam.updateProjectionMatrix();sky.position.copy(cam.position)
  })
- return <><fogExp2 attach="fog" args={['#ebc3a2',.0056]}/><primitive object={stage.root}/></>
+ return <><fogExp2 attach="fog" args={['#ebc3a2',frame?.00195:.0056]}/><primitive object={stage.root}/></>
 }
 export default function World({stage}:{stage:Stage}){
  const mode=useGame(s=>s.phase==='menu'||s.phase==='results'||s.paused?'never':'always')

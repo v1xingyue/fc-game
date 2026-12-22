@@ -20,7 +20,7 @@ try{
  const lastStage=page.locator('.stage-name')
  const best=page.locator('.best strong')
  await page.evaluate(()=>localStorage.setItem('apex-stage-beijing','87'))
- const cityViews=[4060,3840,4140,3900,13880,4390]
+ const cityViews=[4060,3840,4140,3900,13880,2180,4390]
  const courses=stages.slice(1)
  if(compare)courses.push(stages[0])
  for(const [i,stage] of courses.entries()){

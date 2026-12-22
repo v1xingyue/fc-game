@@ -9,12 +9,15 @@ const cache=new WeakMap<Stage,ReturnType<typeof mapData>>()
 function mapData(stage:Stage){
  const {road}=stage
  const distances=Array.from({length:Math.ceil(road.length/10)+1},(_,i)=>Math.min(road.length,i*10))
- const samples=distances.map(d=>road.point(d))
+ const project=road.mapPoint??road.point
+ const samples=distances.map(d=>project(d))
  const bounds=(axis:keyof Position)=>{
   const values=samples.map(p=>p[axis])
   return [Math.min(...values),Math.max(...values)]
  }
- const [left,right]=bounds('x'),[top,bottom]=bounds('z'),[low,high]=bounds('y')
+ const [left,right]=bounds('x'),[top,bottom]=bounds('z')
+ const heights=distances.map(road.elevation)
+ const low=Math.min(...heights),high=Math.max(...heights)
  const width=right-left, height=bottom-top
  const sideScale=Math.min(142/Math.max(1,width),118/height*4)
  const overview=(p:Position)=>[100+(p.x-(right+left)/2)*sideScale,132-(bottom-p.z)*118/height]
@@ -28,9 +31,9 @@ function mapData(stage:Stage){
  }
  return {
   overview,localPath:path(nearby),fullPath:path(overview),localLength,overviewLength:progress.at(-1)!,progress,distances,
-  splits:road.sectors.slice(1).map(s=>overview(road.point(s.at))),
+  splits:road.sectors.slice(1).map(s=>overview(project(s.at))),
   finish:samples[samples.length-1],climb:Math.round(high-low),
-  elevationPath:samples.map((p,i)=>(i?'L':'M')+(distances[i]/road.length*200).toFixed(2)+' '+(48-(p.y-low)*42/Math.max(1,high-low)).toFixed(2)).join('')
+  elevationPath:samples.map((p,i)=>(i?'L':'M')+(distances[i]/road.length*200).toFixed(2)+' '+(48-(heights[i]-low)*42/Math.max(1,high-low)).toFixed(2)).join('')
  }
 }
 function mapFor(stage:Stage){
@@ -63,7 +66,7 @@ export function toggleMap(){
 export function StageMap({distance,offset,drift}:{distance:number,offset:number,drift:number}){
  const full=useGame(s=>s.fullMap), stage=useGame(s=>s.stage)
  const {road}=stage, data=mapFor(stage), checks=useId()
- const d=Math.min(road.length,Math.max(0,distance)),pos=road.point(d,offset)
+ const d=Math.min(road.length,Math.max(0,distance)),pos=(road.mapPoint??road.point)(d,offset)
  const project=full?data.overview:nearby
  const [x,y]=project(pos),[fx,fy]=project(data.finish)
  const route=full?data.fullPath:data.localPath

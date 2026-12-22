@@ -1,3 +1,4 @@
+import {skyRail} from './coaster.ts'
 import {mountain} from './road.ts'
 import {createRoad,type Road} from './route.ts'
 
@@ -163,7 +164,11 @@ export const stages:readonly Stage[]=[
    [11500,176,.95],[11770,204,-1.1],[12050,160,.42],[12330,146,1.01],[12640,176,-.65],
    [12920,150,.08],[13420,165,-.91],[13640,175,.01],[14400,161,.77],[14650,133,0]
   ],bridges:[[3392,4032],[13872,14320]],tunnels:[[6240,6540],[9760,10100],[13130,13370]],jumps:[3260,7660]}
- })
+ }),
+ {
+  id:'sky-rail',code:'SS 07',city:'特技',name:'凌空飞环',accent:'#48e9ff',
+  description:'三座垂直回环，两次螺旋翻滚。大坡保持油门，镜头随轨道倒转。',road:skyRail()
+ }
 ]
 export const stageById=(id:string|null)=>stages.find(stage=>stage.id===id)??stages[0]
 export const recordKey=(stage:Stage)=>stage.road===mountain?'apex-ss01-'+mountain.length:'apex-stage-'+stage.id+'-'+stage.road.length

@@ -273,8 +273,8 @@ button.primary:focus,button.secondary:focus{box-shadow:inset 0 -4px #fff;transfo
 .course-elevation{font-size:11px;color:#c8d9e6}
 .course-elevation div{display:flex;justify-content:space-between;gap:4px;margin-bottom:4px}
 .course-elevation svg{display:block;width:100%;height:clamp(19px,6dvh,46px)}
-.course-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(4px,1vw,10px);margin-top:clamp(10px,2vh,20px)}
-.stage-picker .course-tabs button{display:grid;gap:2px;margin:0;height:clamp(42px,8dvh,66px);background:#1b2b3b;font-size:clamp(12px,2vw,18px);border:1px solid #ffffff38}
+.course-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(4px,1vw,10px);margin-top:clamp(10px,2vh,20px)}
+.stage-picker .course-tabs button{display:grid;gap:2px;padding-inline:0;margin:0;height:clamp(42px,8dvh,66px);background:#1b2b3b;font-size:clamp(12px,2vw,18px);border:1px solid #ffffff38}
 .stage-picker .course-tabs button b{font:600 .8em var(--face);letter-spacing:.09em;color:#c6d6e6}
 .stage-picker .course-tabs button[aria-pressed=true]{border-bottom:3px solid var(--accent)}
 .stage-picker .course-tabs button:focus{outline:2px solid var(--accent);outline-offset:1px;background:#33495c}

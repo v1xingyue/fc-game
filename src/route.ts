@@ -8,7 +8,10 @@ type RoadDefinition={
  tunnels?:readonly (readonly [number,number])[]
  bridges?:readonly (readonly [number,number])[]
 }
-export type Road=ReturnType<typeof createRoad>
+export type Road=ReturnType<typeof createRoad> & {
+ frame?:(d:number)=>import('three').Quaternion
+ mapPoint?:ReturnType<typeof createRoad>['point']
+}
 
 export function createRoad({
  length,sectors,turns,grade,jumps=[],tunnels=[],bridges=[]

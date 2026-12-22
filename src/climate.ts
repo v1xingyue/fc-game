@@ -20,7 +20,9 @@ export function climate(d:number,dt:number,mode:Forecast,stage:Stage=stages[0]){
  let rain=Number(mode==='雷雨'),snow=Number(mode==='风雪'),cloud=rain+snow
  if(dynamic){
   const city=stage.cityStyle
-  if(city){
+  if(stage.road.frame){
+   cloud=rain=band(2460,2750,2960,3220)
+  }else if(city){
    rain=city.rain?band(...city.rain):0
    cloud=rain
   }else{

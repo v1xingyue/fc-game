@@ -126,7 +126,7 @@ try{
  })
  await press('Enter')
  await p.getByText('按住油门准备发车').waitFor()
- assert.match(await p.locator('.chrono').textContent(),/深圳湾科技区/)
+ assert.match(await p.locator('.chrono').textContent(),/凌空回环/)
  assert.equal(await p.getByText('跳过开场').count(),0)
  assert.deepEqual(errors,[])
  console.log('PASS keyboard navigation and garage')
