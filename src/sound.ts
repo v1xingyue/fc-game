@@ -79,7 +79,7 @@ class Mixer{
   }
   this.motor=this.loop(motor,'lowpass',680,.6)
   this.road=this.loop(this.noise,'bandpass',265,.8)
-  this.skid=this.loop(this.noise,'bandpass',1350,3)
+  this.skid=this.loop(this.noise,'bandpass',1350,1.6)
   this.wind=this.loop(this.noise,'lowpass',310,.5)
   this.rain=this.loop(this.noise,'bandpass',3200,.48)
   this.turbo=this.loop(this.noise,'bandpass',2000,1.7)
@@ -161,31 +161,34 @@ class Mixer{
   this.burst(go?880:554,go?880:554,go?.54:.23,.19)
   this.burst(go?1320:830,go?1320:830,.28,.074,.018)
  }
- update(phase:Phase,v:number,rpm:number,air:number,shift:number,slide:number,drifting:boolean,rolling:boolean,surge:number){
+ update(phase:Phase,v:number,rpm:number,air:number,shift:number,slide:number,sliding:number,rolling:boolean,surge:number,throttle:boolean){
   const a=this.ctx;if(!a||a.currentTime-this.lastTime<.012)return
   const t=this.lastTime=a.currentTime,w=weather,finish=phase==='finish',aloft=air>.12
   this.target(this.music.gain,this.musicOff?0:aloft?.23:rolling?.44:finish?.83:1.08,.085)
   this.target(this.fx.gain,finish?0:1,.13)
   this.target(this.tail.gain,w.tunnel?.61:.034,.12)
   const speed=v/60
-  this.target(this.turbo.gain.gain,surge*.235,.055)
+  this.target(this.turbo.gain.gain,surge*.74,.055)
   this.target(this.turbo.filter.frequency,1350+speed*1080,.09)
   this.target(this.motor.source.playbackRate,.52+rpm*1.51+Math.sin(t*27)*.013,.047)
-  this.target(this.motor.filter.frequency,270+rpm*950,.043)
-  this.target(this.motor.gain.gain,(.106+rpm*.134)*(shift?.48:rolling?.32:1))
+  this.target(this.motor.filter.frequency,270+rpm*950+(throttle?650:0),.043)
+  this.target(this.motor.gain.gain,(.106+rpm*.134+(throttle?.205:0))*(shift?.48:rolling?.32:1))
   this.target(this.road.gain.gain,aloft?0:speed*.32+slide*.009)
   this.target(this.wind.gain.gain,speed*(.34+w.snow*.25)+(aloft?.4:0))
   this.target(this.wind.filter.frequency,180+360*speed+80*Math.sin(t*1.67))
-  this.target(this.skid.gain.gain,aloft?0:drifting?.48:Math.min(.16,slide*.013))
-  this.target(this.skid.filter.frequency,760+slide*51+115*Math.sin(18*t))
+  // Follow the car's continuous slide envelope so short handbrake taps blend into road noise.
+  const slip=Math.min(1,slide/12)
+  const scrub=sliding*(.35+.65*slip)
+  this.target(this.skid.gain.gain,aloft?0:.18*slip+.68*scrub,aloft?.045:.065)
+  this.target(this.skid.filter.frequency,850+650*slip+45*Math.sin(12*t),.09)
   this.target(this.rain.gain.gain,w.rain*(.13+.035*Math.sin(t*1.7)),.18)
   if(shift>0&&!this.previousShift){
    this.burst(164,55,.18,.18);this.burst(1450,300,.33,.15,.035,true)
   }
   this.previousShift=shift
   if(!aloft&&t>this.nextStone&&(v>9||w.rain>.3)){
-   this.nextStone=t+.035+Math.random()*(drifting?.028:.16)
-   this.burst(w.rain>.3?4200:2200,550,.06+Math.random()*.06,drifting?.16:.066,0,true,2)
+   this.nextStone=t+.035+Math.random()*(.16-.075*scrub)
+   this.burst(w.rain>.3?4200:2200,550,.06+Math.random()*.06,.066+.024*scrub,0,true,2)
   }
   if(this.thunder!==w.thunder){
    this.thunder=w.thunder;this.burst(195,42,2.68,1.4,.41,true);this.burst(63,32,1.5,.24,.61)

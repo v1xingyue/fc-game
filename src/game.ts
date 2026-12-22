@@ -137,5 +137,6 @@ export function step(dt:number){
    cancelBoost(c);c.surge=0;c.elapsed=0;set({phase:'finish',record,best:record?c.time:best});void sound.playScore(0,true)
   }
  }
- sound.update(phase,c.v,c.rpm,c.air,c.shift,Math.abs(c.side),c.sliding>.2,c.rolling>0,c.surge)
+ const throttle=phase==='race'&&!c.rolling&&(c.boost>0||(keys.has('up')&&!keys.has('down')))
+ sound.update(phase,c.v,c.rpm,c.air,c.shift,Math.abs(c.side),c.sliding,c.rolling>0,c.surge,throttle)
 }
