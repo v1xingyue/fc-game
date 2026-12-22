@@ -4,6 +4,22 @@
 
 用支持 WebGL 2 的浏览器打开游戏，按 Enter 或空格开始比赛。推荐横屏，戴耳机游玩。离线版请右键链接选择「链接另存为」，下载后用浏览器打开 HTML，所有资源均已内嵌。手机文件管理器的预览功能可能禁用脚本。
 
+## 一键启动与 Codex 开发
+
+准备 Git 和 Node.js 24（含 npm），在终端执行以下命令。
+
+```sh
+git clone https://github.com/v1xingyue/fc-game.git && cd fc-game && npm start
+```
+
+首次启动需要联网。脚本用 npx 调用 pnpm 12.14.0，按锁文件安装依赖并启动 Vite。打开终端显示的本地网址即可游玩。按 Ctrl+C 停止，后续在项目目录运行 `npm run dev` 即可。
+
+使用 Codex 开发时，在 Codex 中打开克隆的 `fc-game` 目录，或在该目录执行 `codex`（需已安装 Codex CLI 并登录）。仓库自带 [apex-rally-dev 技能](.agents/skills/apex-rally-dev/SKILL.md)，无需复制到个人技能目录。在新会话输入以下示例即可开始。
+
+```text
+$apex-rally-dev 检查车库选车和键盘发车流程，运行相关测试。
+```
+
 ## 车库与键盘导航
 
 主菜单默认选中「开始比赛」。按 → 选中「车库」，按 Enter 或空格进入。用 ← → 预览旋转的 3D 赛车，确认后保存选择并返回主菜单，按 Esc 放弃预览。07 号「赤峰」为白橙四门拉力赛车，23 号「极光」为蓝绿宽体双门轿跑。两车共用驾驶参数和赛段纪录。

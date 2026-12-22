@@ -1,0 +1,4 @@
+interface:
+  display_name: "巅峰飞驰开发"
+  short_description: "启动巅峰飞驰，开发赛车、赛道和键盘菜单，并验证网页与离线版"
+  default_prompt: "使用 $apex-rally-dev 启动项目，检查车库选车和键盘发车流程。"
