@@ -64,7 +64,7 @@ node scripts/portable.mjs
 
 向 `main` 提交 PR 或推送代码时，[GitHub Actions](https://github.com/v1xingyue/fc-game/actions/workflows/pages.yml) 会检查类型，构建网页和单文件离线版，并用 Chromium 测试漂移、超增压、触屏操作和离线音乐播放。
 
-PR 只运行检查。推送到 `main` 或在 Actions 中选择 `main` 手动运行时，全部检查通过后才会将 `dist/` 发布到 [GitHub Pages](https://v1xingyue.github.io/fc-game/)。
+PR 只运行检查。推送到 `main` 或在 Actions 中选择 `main` 手动运行时，全部检查通过后，工作流将 `dist/` 同步到 `gh-pages` 分支根目录并请求构建。[GitHub Pages](https://v1xingyue.github.io/fc-game/) 的发布来源为 `gh-pages` 的 `/ (root)`。只在 `main` 修改源码，发布分支由工作流维护。[version.txt](https://v1xingyue.github.io/fc-game/version.txt) 记录线上版本对应的源码提交。
 
 ## 测试
 

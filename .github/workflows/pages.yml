@@ -43,22 +43,55 @@ jobs:
           node scripts/boost.mjs
       - name: Test offline build
         run: node scripts/offline-music.mjs
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
+          name: site
           path: dist
+          retention-days: 1
 
   deploy:
     needs: build
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
+      contents: write
       pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Publish game
-        id: deployment
-        uses: actions/deploy-pages@v5
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: site
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: dist
+      - name: Publish tested files to gh-pages
+        run: |
+          test -s dist/index.html && test -s dist/Apex-Rally.html || exit 1
+          touch dist/.nojekyll
+          echo "$GITHUB_SHA" > dist/version.txt
+          rsync -a --delete --exclude='.git' dist/ site/
+          cd site
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --all
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish Apex Rally from $GITHUB_SHA"
+            git push origin HEAD:gh-pages
+          fi
+      # Pushes with GITHUB_TOKEN do not automatically trigger branch-based Pages.
+      - name: Request Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Verify published revision
+        run: |
+          for attempt in {1..30}; do
+            if curl -fsS --max-time 10 "https://v1xingyue.github.io/fc-game/version.txt?run=$GITHUB_RUN_ID-$attempt" | grep -Fxq "$GITHUB_SHA"; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::GitHub Pages did not serve $GITHUB_SHA"
+          exit 1
