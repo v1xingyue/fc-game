@@ -8,6 +8,7 @@ import {vehicles,chooseVehicle,nextSong,requestBoost,useGame,car,start,menu,paus
 import {length,notes,sectors,sectorAt} from './road'
 import '@fontsource/barlow-condensed/latin-600.css'
 import '@fontsource/barlow-condensed/latin-800-italic.css'
+import {StageMap,toggleMap} from './StageMap'
 import {Interior} from './Interior'
 import './style.css'
 const Preview=lazy(()=>import('./Preview'))
@@ -40,6 +41,7 @@ function listen(){
     if(['count','intro','race'].includes(phase))pause(!paused)
     else if(phase==='results')menu()
     break
+   case 'KeyG':if(!paused&&(phase==='count'||phase==='race'))toggleMap();break
    case 'KeyC':cameraMode();break
    case 'KeyM':mute();break
    case 'KeyB':music();break
@@ -134,7 +136,7 @@ const closeGuide=()=>useGame.setState({guide:false})
 function Guide(){
  return <div className="shade" onClick={closeGuide}><section onClick={e=>e.stopPropagation()} role="dialog" aria-label="操作指南">
  <div className="row"><h2>操作指南</h2><Icon label="关闭" action={closeGuide}><X/></Icon></div>
- {['菜单选择|↑ ↓ ← →','确认|Enter|Space','返回|Esc','全屏|F','加速|W|↑','刹车|S|↓','左右转向|A D|← →','手刹漂移|Shift','释放超增压|Space','切换配乐|N','切换视角|C','暂停 / 继续|Esc','重新发车|R','切换天气|T','配乐 / 全部声音|B|M'].map(t=>{
+ {['菜单选择|↑ ↓ ← →','确认|Enter|Space','返回|Esc','全屏|F','加速|W|↑','刹车|S|↓','左右转向|A D|← →','手刹漂移|Shift','释放超增压|Space','切换配乐|N','切换视角|C','附近 / 全程地图|G','暂停 / 继续|Esc','重新发车|R','切换天气|T','配乐 / 全部声音|B|M'].map(t=>{
  const [label,...bindings]=t.split('|')
  return <div className="line" key={t}>{label}<div>{bindings.map(b=><kbd key={b}>{b}</kbd>)}</div></div>})}
  <p>转向时短按手刹起漂，松开后反打回正。漂移积攒超增压，满格后在直道按空格或点能量条，持续 3 秒。刹车、碰撞和驶入路肩会中断加速。</p>
@@ -166,12 +168,13 @@ function Driving(){
  {view!==0&&!c.rolling&&<Interior cab={view===2}/>}
  <div className="chrono"><span>0{sector+1} / 04　{sectors[sector].name}</span><strong>{clock(c.time)}</strong><div className="progress"><i style={{width:c.d/length*100+'%'}}/>{sectors.slice(1).map(sec=><b key={sec.at} style={{left:sec.at/length*100+'%'}}/>)}</div><small>剩余　{(remaining/1000).toFixed(2)} KM</small></div>
  <div className="tools"><Icon label={'视角 · '+['追尾','引擎盖','驾驶舱'][view]} action={cameraMode}><Camera/></Icon><Display/><Icon label="暂停" action={()=>pause(true)}><Pause/></Icon></div>
+ <StageMap distance={c.d} offset={c.x} drift={c.drift}/>
  {phase==='count'?<div className="center"><strong key={Math.ceil(5-c.elapsed)}>{Math.ceil(5-c.elapsed)}</strong><span>按住油门准备发车</span></div>:c.elapsed<.8?<div className="center"><strong>GO!</strong></div>:n&&c.d<n.end&&<div className={'note '+(n.label.endsWith('2')?'warning':'')}>
  {n.dir?(n.dir===1?<ArrowUpRight/>:<ArrowUpLeft/>):n.id===8?<FlagTriangleRight/>:<ArrowUp/>}
  <b>{n.label}</b><span>{n.at>c.d?Math.ceil(n.at-c.d)+' M':n.label.endsWith('2')?'减速':'通过'}</span></div>}
  <div className="effect-label">{c.rolling>0?'翻滚':c.air>.2?'飞跃':c.hit>.45?'碰撞':c.boost>0?'超增压':c.driftHold>0&&c.driftM>=2?'漂移　'+Math.round(c.driftM)+' M':c.charge===1&&c.canFire?'超增压就绪':''}</div>
  <div className="speed"><BoostMeter/><div><em>{c.gear}</em><strong>{String(Math.round(c.v*3.6)).padStart(3,'0')}</strong><span>KM/H</span></div><div className="rev"><i style={{width:c.rpm*100+'%'}}/></div></div>
- <div className="hints"><kbd>W A S D</kbd>驾驶　 <kbd>Shift</kbd>手刹　 <kbd>Space</kbd>超增压　 <kbd>C</kbd>视角</div>
+ <div className="hints"><kbd>W A S D</kbd>驾驶　 <kbd>Shift</kbd>手刹　 <kbd>Space</kbd>超增压　 <kbd>C</kbd>视角　 <kbd>G</kbd>地图</div>
  <div className="touch"><div><Touch id="left"><ChevronLeft/></Touch><Touch id="right"><ChevronRight/></Touch></div><div><Touch id="hand">手刹</Touch><Touch id="down"><ArrowDown/></Touch><Touch id="up"><ArrowUp/></Touch></div></div>
  </div>
 }

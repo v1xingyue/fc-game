@@ -57,7 +57,41 @@ try{
  await p.getByText('跳过开场').waitFor()
  await press('Enter')
  await p.locator('.race').waitFor()
+ const map=p.locator('.stage-map')
+ assert.equal(await map.getAttribute('aria-pressed'),'false')
+ assert.match(await map.innerText(),/0\.00 KM/)
  await snap('grid')
+ await press('g')
+ assert.equal(await map.getAttribute('aria-pressed'),'true')
+ const marker=map.locator('.map-position')
+ const startMarker=await marker.getAttribute('transform')
+ if(!offline){
+  await p.evaluate(async()=>{
+   const game=await import(performance.getEntriesByType('resource').find(e=>e.name.includes('/src/game.ts')).name)
+   game.car.d=9510
+  })
+  await p.getByText('9.51 KM',{exact:true}).waitFor()
+  assert.notEqual(await marker.getAttribute('transform'),startMarker)
+ }
+ await snap('fullmap')
+ await press('g')
+ assert.equal(await map.getAttribute('aria-pressed'),'false')
+ if(process.argv.includes('snap')){
+  for(const [width,height] of [[375,812],[812,375],[320,568],[568,320]]){
+   await p.setViewportSize({width,height})
+   await snap('map-'+width)
+   assert(await p.evaluate(()=>{
+    const map=document.querySelector('.stage-map').getBoundingClientRect()
+    return [...document.querySelectorAll('.race .tools,.note,.speed')].every(node=>{
+     const b=node.getBoundingClientRect()
+     return map.top>=b.bottom||map.bottom<=b.top||map.left>=b.right||map.right<=b.left
+    })
+   }), 'Map overlaps the HUD at '+width)
+  }
+  await p.setViewportSize({width:1080,height:680})
+ }
+ await press('r')
+ await p.getByText('0.00 KM',{exact:true}).waitFor()
  await press('Escape')
  await selected('继续比赛')
  await press('ArrowDown','ArrowDown','Enter','Escape')
