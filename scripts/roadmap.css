@@ -1,0 +1,78 @@
+*{box-sizing:border-box}
+:root{--ink:#172330;--accent:#bd3808;--line:#d3d9dd;--paper:#f6f7f6}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.85 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:1220px;margin:auto;padding:0 5%}
+header{color:white;background:linear-gradient(90deg,#061423f5,#061423be 44%,#06142324 92%),url(../rush.png) 70% 52%/cover}
+.mast,footer{display:flex;align-items:center;justify-content:space-between}
+.mast{padding:26px 0;border-bottom:1px solid #fff4}
+.mast a{font:italic 1000 21px Arial,sans-serif;letter-spacing:-1px;text-decoration:none;color:white}
+.mast i{color:#ff622a}
+.mast span,nav b{font:bold 12px/1.6 Arial,sans-serif;letter-spacing:.15em}
+h1{font-size:clamp(32px,4vw,56px);line-height:1.24;margin:clamp(54px,7vw,108px) 0 16px;letter-spacing:.02em}
+header p{margin:0;padding-bottom:54px;font-size:14px;color:#e0e6ee}
+header strong{color:#ff9162}
+.layout{display:grid;grid-template-columns:208px minmax(0,1fr);gap:6%;padding-block:54px}
+nav{align-self:start;position:sticky;top:32px;max-height:calc(100vh - 50px);overflow:auto}
+nav b{display:block;margin-bottom:12px;color:#657380}
+a{color:var(--accent);text-underline-offset:4px;text-decoration-thickness:1px}
+a:focus-visible{outline:3px solid #3587dc;outline-offset:2px}
+nav a{display:block;border-top:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:14px;padding:10px 0}
+nav a:hover{color:var(--accent)}
+nav span,h2 span{display:inline-block;font:italic 900 1em Arial,sans-serif;color:var(--accent);margin-right:14px}
+.lead p:first-child{font-size:clamp(20px,2vw,26px);line-height:1.55;margin-top:0}
+.lead p:last-child{font-weight:bold}
+section{margin:56px 0;scroll-margin-top:18px}
+h2{border-top:2px solid var(--ink);padding-top:17px;margin:0 0 22px;font-size:clamp(22px,2.1vw,30px);line-height:1.35}
+h3{margin:32px 0 6px;font-size:19px}
+p{margin:12px 0 18px}
+ul{padding-left:1.3em}
+li{margin:8px 0}
+li::marker{color:var(--accent)}
+table{width:100%;border-spacing:0;table-layout:fixed;background:white;font-size:15px;line-height:1.65;margin:22px 0}
+th,td{padding:14px 16px;vertical-align:top;text-align:left;border-bottom:1px solid var(--line)}
+th{color:white;background:#1b2c3c}
+th:first-child{width:24%}
+td:first-child{font-weight:bold;color:#263d54}
+code{background:#e7ecef;padding:2px 5px;font-size:.88em}
+footer{border-top:1px solid var(--line);padding-top:20px}
+@media(max-width:900px){
+ .layout{display:block;padding-block:28px}
+ nav{position:static;max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;margin-bottom:32px}
+ nav b{grid-column:1/-1}
+ nav span{margin-right:6px}
+ nav a{font-size:13px}
+ .mast span{font-size:10px;letter-spacing:.05em}
+}
+@media(max-width:620px){
+ .mast a{font-size:17px}
+ header p{font-size:12px;padding-bottom:32px}
+ header{background-position:center,75% center}
+ h1{font-size:7.2vw;text-shadow:0 2px 10px #071320}
+ body{font-size:15px}
+ table,tbody,tr,td{display:block}
+ table{background:transparent}
+ thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ tr{margin:12px 0;background:white;border:1px solid var(--line);padding-bottom:6px}
+ td{border:0;padding:5px 13px}
+ td:first-child{background:#1b2c3c;color:white;padding:9px 13px;margin-bottom:4px}
+ td+td:before{content:attr(data-label);display:block;font-weight:700;font-size:12px;color:var(--accent)}
+}
+@media print{
+ @page{margin:15mm}
+ body,header{background:white;color:black;font-size:10pt}
+ .wrap{padding:0}
+ header p,header strong,th,td:first-child{color:black;background:white}
+ .mast,nav,footer,.lead p:last-child{display:none}
+ .layout,table{display:block}
+ table{display:table;font-size:9pt}
+ thead{position:static;clip-path:none;display:table-header-group}
+ tbody{display:table-row-group}
+ tr{display:table-row;break-inside:avoid}
+ th,td{display:table-cell;padding:5px}
+ td+td:before{display:none}
+ h1,h2,h3{break-after:avoid;margin-top:12pt}
+ h1{font-size:24pt}
+ header p{padding-bottom:8pt}
+ section{margin:18pt 0}
+ .lead p:first-child{font-size:14pt}
+}

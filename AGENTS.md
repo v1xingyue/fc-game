@@ -52,12 +52,8 @@
 - 修改源码使用 main 或功能分支。向 main 提 PR 会运行检查。推送到 main 或手动运行 main 的 [工作流](.github/workflows/pages.yml) 会在检查通过后同步产物到 gh-pages 根目录。发布时会清理旧产物，不要在该分支维护源码。
 - 发布排查依次检查构建、浏览器测试、产物同步、Pages 构建和线上 [version.txt](https://v1xingyue.github.io/fc-game/version.txt)。版本文件应匹配触发构建的源码提交。gh-pages 自己的提交哈希不同。Fork 默认只执行检查。独立发布前需按 [CONTRIBUTING.md](CONTRIBUTING.md) 配置发布分支、Pages 来源和 DEPLOY_PAGES 变量。工作流自动读取本站网址。
 
-## 后续开发路线建议
+## 制作路线与文档
 
-社区任务和验收场景见 [ROADMAP.md](ROADMAP.md)。更新资源时同步维护 [CREDITS.md](CREDITS.md)，检查网页 NOTICES.txt 和离线 HTML 的 notices 模板。
+[ROADMAP.md](ROADMAP.md) 是制作计划的唯一来源。区分已上线功能、待测目标和候选范围。里程碑通过后附上可复查的构建或测试证据，更新阶段与日期。新增候选任务无需改动游戏代码。
 
-以下是按依赖关系排列的候选方向，具体迭代以用户任务为准。
-
-1. **可复现的驾驶测试**。固定输入序列和起始状态，对比不同帧率下的里程、用时、漂移充能和碰撞次数，为调整手感提供基准。
-2. **车型扩展**。增加第三台车前，将分散的车型索引和布尔判断收敛到以车号为键的配置。验收时让同一辆车在车库、赛道和车内视角保持一致，并验证旧存档。
-3. **多赛段**。分离线路数据、天气曲线、路书与成绩命名空间，先用现有 SS 01 回归，再接入新路线。确保切换赛段不会串用成绩，离线版也能完整跑通。
+执行 `npm run build` 时，scripts/roadmap.mjs 将路线图生成为 dist/roadmap/index.html。沿用二级标题的两位章节编号，检查章节跳转、窄屏表格、打印与外链。不要手改 dist。更新资源时同步维护 [CREDITS.md](CREDITS.md)，检查网页 NOTICES.txt 和离线 HTML 的 notices 模板。

@@ -2,7 +2,7 @@
 
 一款可在浏览器运行的 3D 山地拉力计时游戏。驾驶 07 号「赤峰」或 23 号「极光」，在 15.80 公里的雪岭天路穿过峡谷、冰脊和隧道。支持键盘、触屏和断网游玩。
 
-[在线开赛](https://v1xingyue.github.io/fc-game/) · [单文件离线版](https://v1xingyue.github.io/fc-game/Apex-Rally.html) · [参与开发](CONTRIBUTING.md) · [路线图](ROADMAP.md) · [反馈问题](https://github.com/v1xingyue/fc-game/issues/new/choose) · [资源署名](CREDITS.md)
+[在线开赛](https://v1xingyue.github.io/fc-game/) · [单文件离线版](https://v1xingyue.github.io/fc-game/Apex-Rally.html) · [参与开发](CONTRIBUTING.md) · [游戏制作路线图](https://v1xingyue.github.io/fc-game/roadmap/) · [反馈问题](https://github.com/v1xingyue/fc-game/issues/new/choose) · [资源署名](CREDITS.md)
 
 [![GitHub Actions](https://github.com/v1xingyue/fc-game/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/v1xingyue/fc-game/actions/workflows/pages.yml)
 
@@ -10,10 +10,16 @@
 
 用支持 WebGL 2 的浏览器打开游戏，按 Enter 或空格开始比赛。推荐横屏，戴耳机游玩。离线版请右键链接选择「链接另存为」，下载后用浏览器打开 HTML，所有资源均已内嵌。手机文件管理器的预览功能可能禁用脚本。
 
+## 制作进度
+
+目前处于前期制作。下一步拟用雪岭天路 8.20–10.82 km 试验分段练习、两种驾驶风格和个人幽灵车。首发范围和日期待评审。
+
+[阅读制作路线图](https://v1xingyue.github.io/fc-game/roadmap/) · [查看 Markdown 与参与修改](ROADMAP.md)
+
 ## 加入项目
 
 - **玩家**可以提交复现步骤、手柄或键盘布局建议，以及设备适配反馈。请在报告中附上[线上版本号](https://v1xingyue.github.io/fc-game/version.txt)。
-- **开发者**可以从[入门任务](ROADMAP.md)挑选一项，按[贡献指南](CONTRIBUTING.md)提交 PR。普通开发只需要 Git、Node.js 和浏览器，Codex 可选。
+- **开发者**可以从[入门任务](ROADMAP.md#入门任务)挑选一项，按[贡献指南](CONTRIBUTING.md)提交 PR。普通开发只需要 Git、Node.js 和浏览器，Codex 可选。
 - **美术和音乐创作者**可以参与车身涂装、环境和音效设计。提交前请说明素材来源和许可，参见[资源清单](CREDITS.md)。
 
 ## 一键启动与 Codex 开发
