@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>巅峰飞驰 · 游戏制作路线图</title>
+<meta name="description" content="巅峰飞驰的游戏定位、首发范围、代表性赛段、制作里程碑与社区任务。">
+<style>*{box-sizing:border-box}
+:root{--ink:#172330;--accent:#bd3808;--line:#d3d9dd;--paper:#f6f7f6}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.85 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:1220px;margin:auto;padding:0 5%}
+header{color:white;background:linear-gradient(90deg,#061423f5,#061423be 44%,#06142324 92%),url(../rush.png) 70% 52%/cover}
+.mast,footer{display:flex;align-items:center;justify-content:space-between}
+.mast{padding:26px 0;border-bottom:1px solid #fff4}
+.mast a{font:italic 1000 21px Arial,sans-serif;letter-spacing:-1px;text-decoration:none;color:white}
+.mast i{color:#ff622a}
+.mast span,nav b{font:bold 12px/1.6 Arial,sans-serif;letter-spacing:.15em}
+h1{font-size:clamp(32px,4vw,56px);line-height:1.24;margin:clamp(54px,7vw,108px) 0 16px;letter-spacing:.02em}
+header p{margin:0;padding-bottom:54px;font-size:14px;color:#e0e6ee}
+header strong{color:#ff9162}
+.layout{display:grid;grid-template-columns:208px minmax(0,1fr);gap:6%;padding-block:54px}
+nav{align-self:start;position:sticky;top:32px;max-height:calc(100vh - 50px);overflow:auto}
+nav b{display:block;margin-bottom:12px;color:#657380}
+a{color:var(--accent);text-underline-offset:4px;text-decoration-thickness:1px}
+a:focus-visible{outline:3px solid #3587dc;outline-offset:2px}
+nav a{display:block;border-top:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:14px;padding:10px 0}
+nav a:hover{color:var(--accent)}
+nav span,h2 span{display:inline-block;font:italic 900 1em Arial,sans-serif;color:var(--accent);margin-right:14px}
+.lead p:first-child{font-size:clamp(20px,2vw,26px);line-height:1.55;margin-top:0}
+.lead p:last-child{font-weight:bold}
+section{margin:56px 0;scroll-margin-top:18px}
+h2{border-top:2px solid var(--ink);padding-top:17px;margin:0 0 22px;font-size:clamp(22px,2.1vw,30px);line-height:1.35}
+h3{margin:32px 0 6px;font-size:19px}
+p{margin:12px 0 18px}
+ul{padding-left:1.3em}
+li{margin:8px 0}
+li::marker{color:var(--accent)}
+table{width:100%;border-spacing:0;table-layout:fixed;background:white;font-size:15px;line-height:1.65;margin:22px 0}
+th,td{padding:14px 16px;vertical-align:top;text-align:left;border-bottom:1px solid var(--line)}
+th{color:white;background:#1b2c3c}
+th:first-child{width:24%}
+td:first-child{font-weight:bold;color:#263d54}
+code{background:#e7ecef;padding:2px 5px;font-size:.88em}
+footer{border-top:1px solid var(--line);padding-top:20px}
+@media(max-width:900px){
+ .layout{display:block;padding-block:28px}
+ nav{position:static;max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;margin-bottom:32px}
+ nav b{grid-column:1/-1}
+ nav span{margin-right:6px}
+ nav a{font-size:13px}
+ .mast span{font-size:10px;letter-spacing:.05em}
+}
+@media(max-width:620px){
+ .mast a{font-size:17px}
+ header p{font-size:12px;padding-bottom:32px}
+ header{background-position:center,75% center}
+ h1{font-size:7.2vw;text-shadow:0 2px 10px #071320}
+ body{font-size:15px}
+ table,tbody,tr,td{display:block}
+ table{background:transparent}
+ thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ tr{margin:12px 0;background:white;border:1px solid var(--line);padding-bottom:6px}
+ td{border:0;padding:5px 13px}
+ td:first-child{background:#1b2c3c;color:white;padding:9px 13px;margin-bottom:4px}
+ td+td:before{content:attr(data-label);display:block;font-weight:700;font-size:12px;color:var(--accent)}
+}
+@media print{
+ @page{margin:15mm}
+ body,header{background:white;color:black;font-size:10pt}
+ .wrap{padding:0}
+ header p,header strong,th,td:first-child{color:black;background:white}
+ .mast,nav,footer,.lead p:last-child{display:none}
+ .layout,table{display:block}
+ table{display:table;font-size:9pt}
+ thead{position:static;clip-path:none;display:table-header-group}
+ tbody{display:table-row-group}
+ tr{display:table-row;break-inside:avoid}
+ th,td{display:table-cell;padding:5px}
+ td+td:before{display:none}
+ h1,h2,h3{break-after:avoid;margin-top:12pt}
+ h1{font-size:24pt}
+ header p{padding-bottom:8pt}
+ section{margin:18pt 0}
+ .lead p:first-child{font-size:14pt}
+}
+</style></head>
+<body id="top">
+<header><div class="wrap">
+<div class="mast"><a href="../" lang="en">APEX <i>RALLY</i></a><span>PRODUCTION &nbsp; / &nbsp; ROADMAP</span></div>
+<h1>巅峰飞驰 · 游戏制作路线图</h1><p><strong>当前阶段：前期制作（Pre-production）</strong>　·　路线图 1.0　·　2026-12-22</p>
+
+</div></header>
+<div class="wrap layout">
+<nav aria-label="章节"><b>制作路线</b><a href="#s01"><span>01</span>产品方向</a><a href="#s02"><span>02</span>首发内容与取舍</a><a href="#s03"><span>03</span>代表性试玩段</a><a href="#s04"><span>04</span>制作里程碑</a><a href="#s05"><span>05</span>各制作组的交付标准</a><a href="#s06"><span>06</span>质量预算与试玩验收</a><a href="#s07"><span>07</span>下一轮工作与社区入口</a><a href="#s08"><span>08</span>制作决策与发行</a></nav>
+<main><div class="lead"><p><strong>下一次评审只回答一个问题：玩家能否在同一个弯，知道自己上一趟慢在哪里，并在下一趟有意识地跑得更快？</strong></p>
+<p>先把雪岭天路的连续反向弯做成可反复练习的短赛段，再决定是否扩大车库和赛历。本文采用商业赛车游戏的分阶段制作方法。所有新增玩法、内容数量和质量指标均为提案，尚未承诺发售日期、平台认证或团队规模。</p>
+<p><a href="https://v1xingyue.github.io/fc-game/">立即试玩</a> · <a href="https://github.com/v1xingyue/fc-game/blob/main/CONTRIBUTING.md">参与制作</a> · <a href="https://github.com/v1xingyue/fc-game/issues/new/choose">讨论路线图</a></p>
+</div>
+<section id="s01"><h2><span>01</span>产品方向</h2><p><strong>让第一次上山的人能完赛，让第十次上山的人仍能找到半秒。</strong> 巅峰飞驰是一款侧重读路和控车的山地拉力计时游戏。玩家读懂路书，选择入弯速度，在抓地与滑移之间取舍，再从分段成绩和自己的幽灵车中学习。</p>
+<table>
+<thead>
+<tr>
+<th>体验支柱</th>
+<th>玩家做出的决定</th>
+<th>制作时如何判断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="体验支柱">可学会的控车</td>
+<td data-label="玩家做出的决定">收油、制动、反打还是拉手刹</td>
+<td data-label="制作时如何判断">同样的输入得到可预测的结果。新手能从轻度滑移中救车</td>
+</tr>
+<tr>
+<td data-label="体验支柱">看得懂的山路</td>
+<td data-label="玩家做出的决定">在看见弯心前决定制动点</td>
+<td data-label="制作时如何判断">路书、地标和引擎声互相补充，雨雪中仍能辨认道路边界</td>
+</tr>
+<tr>
+<td data-label="体验支柱">有代价的速度</td>
+<td data-label="玩家做出的决定">走干净线路，还是用漂移换取下一段增压</td>
+<td data-label="制作时如何判断">分别比较弯中耗时与后续直道收益，避免全程甩尾成为唯一快法</td>
+</tr>
+<tr>
+<td data-label="体验支柱">值得再跑一次</td>
+<td data-label="玩家做出的决定">挑一个失速弯重练，或挑战整段纪录</td>
+<td data-label="制作时如何判断">结算指出具体损失区间，能用同类输入设备直接重试</td>
+</tr>
+</tbody>
+</table>
+<p><strong>当前可玩基线</strong>　<a href="https://github.com/v1xingyue/fc-game/tree/fc302f6">fc302f6</a> 已提供 SS 01 雪岭天路 15.80 km、四个区段、44 个弯、三座桥、四条隧道和九处飞跃。07 赤峰与 23 极光外形不同，驾驶参数相同。键盘、触屏、三视角、动态天气、漂移蓄能、本地最佳和离线版已可用。当前路书为图形提示，最佳成绩按赛道长度保存，缺少分段对照和回放。</p>
+</section><section id="s02"><h2><span>02</span>首发内容与取舍</h2><p>规划基准为浏览器 WebGL 2 和单文件离线版。优先覆盖桌面键盘与手机触屏，手柄进入原型验证。保留原创车型和路线，首发单人流程不依赖账号或服务器。</p>
+<table>
+<thead>
+<tr>
+<th>领域</th>
+<th>1.0 候选范围</th>
+<th>延后条件与取舍</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="领域">赛历</td>
+<td data-label="1.0 候选范围">保留 SS 01，新增一条 5–8 km 的低海拔碎石赛段 SS 02。两段组成一场拉力赛</td>
+<td data-label="延后条件与取舍">新路线若只改变景色，先重做弯型和制动节奏。产能不足时先发单赛段计时版</td>
+</tr>
+<tr>
+<td data-label="领域">车辆</td>
+<td data-label="1.0 候选范围">07 定位容错稳定，23 定位入弯敏捷。起步即可选用，两车均能完成所有挑战</td>
+<td data-label="延后条件与取舍">第三台车需先证明无需修改多处布尔判断即可接入。暂缓授权真车和复杂改装经济</td>
+</tr>
+<tr>
+<td data-label="领域">单人模式</td>
+<td data-label="1.0 候选范围">自由计时、区段练习、两赛段累计用时、个人最佳幽灵车</td>
+<td data-label="延后条件与取舍">练习不写整段纪录。缺少 SS 02 时同步撤下双赛段赛事入口</td>
+</tr>
+<tr>
+<td data-label="领域">成长与成绩</td>
+<td data-label="1.0 候选范围">完赛、稳定、速度三个挑战层级。结算提供分段差、碰撞与重试入口</td>
+<td data-label="延后条件与取舍">不用重复刷取解锁基础车辆。联网排位、赛季和付费系统另行立项</td>
+</tr>
+<tr>
+<td data-label="领域">视听与辅助</td>
+<td data-label="1.0 候选范围">三视角、图形路书、关键弯语音试制、可调镜头震动、减少闪光、独立音量与按键设置</td>
+<td data-label="延后条件与取舍">语音需通过时机、授权和听辨测试。未达标时保留图形提示和可关闭的提示音</td>
+</tr>
+</tbody>
+</table>
+<p><strong>范围缩减顺序</strong>　先缩减装饰变化和语音覆盖，再延后第三台车及新赛段。保留可控的驾驶、可信计时、存档兼容、可读路书和离线完赛。裁减后同步修订版本说明与验收矩阵。</p>
+</section><section id="s03"><h2><span>03</span>代表性试玩段</h2><p>选取 <strong>SS 01 的 8.20–10.82 km，共 2.62 km</strong>，用一趟试跑同时验证车辆、地形、天气、声音、镜头和成绩系统。起点前留加速区，两次试跑采用相同的起算速度与天气。以下为制作目标。</p>
+<table>
+<thead>
+<tr>
+<th>里程</th>
+<th>驾驶任务</th>
+<th>需要交付的反馈</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="里程">8.20–8.78 km</td>
+<td data-label="驾驶任务">适应冰脊风雪，判断抓地变化</td>
+<td data-label="需要交付的反馈">积雪边界、风噪与轮胎声提示变化。固定天气可重复试跑</td>
+</tr>
+<tr>
+<td data-label="里程">8.784–9.20 km</td>
+<td data-label="驾驶任务">在长桥上决定何时释放增压</td>
+<td data-label="需要交付的反馈">桥头地标、速度感与桥尾制动参照清晰，增压特效不遮路书</td>
+</tr>
+<tr>
+<td data-label="里程">9.28 / 9.52 km</td>
+<td data-label="驾驶任务">右弯接左急弯，比较抓地过弯与短手刹</td>
+<td data-label="需要交付的反馈">提前给出连续弯组合提示。记录制动点、最低速度、出口速度和时间差</td>
+</tr>
+<tr>
+<td data-label="里程">10.06 km</td>
+<td data-label="驾驶任务">飞跃前校正方向，落地后恢复转向</td>
+<td data-label="需要交付的反馈">车身俯仰、悬挂压缩与落地声同步。车内视角不穿模</td>
+</tr>
+<tr>
+<td data-label="里程">10.48–10.82 km</td>
+<td data-label="驾驶任务">进入隧道并完成计时</td>
+<td data-label="需要交付的反馈">风雪衰减、音色转换和明暗适应不影响判路。冲线后可选短段重试或查看对照</td>
+</tr>
+</tbody>
+</table>
+<p><strong>评审演示</strong>　先用 07 完成一趟，第二趟显示首趟幽灵车。尝试推迟制动，观察出口速度和区段净收益。再切换 23 比较相同走线，最后断网重跑。录制完整过程，包括一次失误及恢复。宣传剪辑不能替代可操作版本。</p>
+</section><section id="s04"><h2><span>04</span>制作里程碑</h2><p>每一阶段都以可运行版本、测试记录和未解决问题清单结束。牵头岗位表示责任类型，同一位贡献者可兼任多项。评审结果为通过、返工或缩减范围。没有证据时保留原阶段。</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>牵头与交付物</th>
+<th>进入下一阶段的条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="阶段">M0 前期制作 · 当前</td>
+<td data-label="牵头与交付物">制作与车辆工程。记录 SS 01 基线、固定输入、目标设备、旧存档样本和性能数据</td>
+<td data-label="进入下一阶段的条件">同一输入能复测，设备与质量预算已记录。确定短赛段计时边界和车辆差异假设</td>
+</tr>
+<tr>
+<td data-label="阶段">M1 驾驶原型</td>
+<td data-label="牵头与交付物">车辆与玩法设计。提供抓地、滑移、反打、制动和增压的对照版本</td>
+<td data-label="进入下一阶段的条件">两种过弯策略都有可解释的得失。跨帧率误差达标，重开不会继承旧输入</td>
+</tr>
+<tr>
+<td data-label="阶段">M2 垂直切片</td>
+<td data-label="牵头与交付物">关卡、美术、声音与体验设计。交付第 03 节的完整试玩段、双车对照与分段重试</td>
+<td data-label="进入下一阶段的条件">通过盲测与性能目标。记录每公里、每台车的制作和返工成本，再决定 SS 02 是否进入量产</td>
+</tr>
+<tr>
+<td data-label="阶段">M3 内容制作</td>
+<td data-label="牵头与交付物">技术美术与工具。完成车型注册、赛道数据、路书校验、分段存档和第二赛段灰盒</td>
+<td data-label="进入下一阶段的条件">新贡献者能按文档接入一条测试路线。不同路线、物理版本和练习模式不串成绩</td>
+</tr>
+<tr>
+<td data-label="阶段">M4 Alpha · 功能冻结</td>
+<td data-label="牵头与交付物">玩法与质量保障。所有保留模式从菜单到结算可通关，设置和回放可保存</td>
+<td data-label="进入下一阶段的条件">旧存档迁移通过。内容清单逐项指定负责人、预算和完成状态。停止增加系统</td>
+</tr>
+<tr>
+<td data-label="阶段">M5 Beta · 内容冻结</td>
+<td data-label="牵头与交付物">质量保障与发行。完成最终素材、难度校准、设备兼容、可访问性和许可核对</td>
+<td data-label="进入下一阶段的条件">所有首发组合有测试记录。没有未解决的阻断或重大缺陷。停止加入车辆、路线与新资源</td>
+</tr>
+<tr>
+<td data-label="阶段">M6 RC 与 1.0</td>
+<td data-label="牵头与交付物">发行维护。生成候选构建、变更日志、版本清单和回退包</td>
+<td data-label="进入下一阶段的条件">同一候选包完成线上预览和离线验收，回退演练通过，核对版本后再标记正式发行</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键依赖</strong>　先固定输入和计时，再评价车辆差异。先稳定赛段与物理版本标识，再发布幽灵车。美术和声音可以并行制作样段，整条赛道的精修等切片评审后启动。</p>
+</section><section id="s05"><h2><span>05</span>各制作组的交付标准</h2><h3>驾驶与赛事</h3>
+<p>车辆参数统一使用米、秒和弧度。用直线加速、定速制动、连续变线、定半径弯、湿滑反打和飞跃落地六个场景比较两车。每次调校同时记录制动距离、侧滑峰值、恢复时间、出口速度与分段用时。只改极速无法证明驾驶风格不同。</p>
+<p>自由计时允许练习和重开。正式赛事锁定天气规则、辅助设置及车辆组别，两段有效成绩相加，缺一段则标记未完赛。暂停不计时。成绩标明路线版本、车辆、物理版本、天气与辅助规则，条件不同的时间仅供参考。保留旧版成绩并清楚标注来源。</p>
+<h3>关卡、车辆美术与工具</h3>
+<p>赛道从俯视线路图开始，依次做可驾驶灰盒、视距与路书、碰撞和救车点、场景地标、材质灯光、性能验收。SS 02 用宽窄交替的碎石发卡弯和低速牵引变化，与 SS 01 的高速冰脊形成不同的驾驶任务。每个盲弯在三个视角检查提示提前量。</p>
+<p>每辆车交付稳定 ID、操控参数、车库与赛道模型、引擎盖与车内视图、车轮与灯组挂点、音色配置、低画质表现和素材清单。按昼光、风雪、隧道三种条件检查轮廓与灯光，逐车登记增加的下载量、绘制调用和帧时间。</p>
+<h3>声音、界面与可访问性</h3>
+<p>在制动区优先保证路书与轮胎反馈可辨，必要时降低音乐。用关闭音乐、静音和无语音三个场景验证关键信息仍可获得。检查字幕、色觉差异、高对比度、减少震动与闪光。键盘、触屏各自能完成选车、练习、重试、结算和退出。手柄需验证热插拔、死区、焦点恢复和按键提示后再列为支持设备。</p>
+<h3>回放、存档与数据</h3>
+<p>幽灵车先采用本地时间戳与姿态快照插值，独立于玩家碰撞和驾驶模拟。校验路线与版本，损坏或不兼容时允许跳过回放并保留成绩。模拟存储禁用、写入失败和清理旧版本。默认本地记录，试玩数据由参与者自愿导出，公开报告移除个人标识。</p>
+</section><section id="s06"><h2><span>06</span>质量预算与试玩验收</h2><p>下表是 <strong>M0 待测、M2 复核的候选门槛</strong>。没有实机结果前不声称已达标。M0 应公布设备型号、操作系统、浏览器、渲染分辨率、画质和测试提交。自动化软件渲染用于功能回归，性能结论来自实机。</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>候选目标</th>
+<th>测量方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="指标">帧稳定性</td>
+<td data-label="候选目标">桌面 1080p 目标 60 FPS，P95 帧间隔 ≤ 20 ms。手机 720p 目标 30 FPS，P95 ≤ 36 ms</td>
+<td data-label="测量方法">两档各选一台基准机。预热后连续运行样段三次，分开报告最差一趟与长帧位置</td>
+</tr>
+<tr>
+<td data-label="指标">输入响应</td>
+<td data-label="候选目标">键盘 P95 ≤ 100 ms，触屏 P95 ≤ 150 ms</td>
+<td data-label="测量方法">每种设备至少 30 次，使用高速录像测量按下至首次可见转向。另记引擎内部延迟</td>
+</tr>
+<tr>
+<td data-label="指标">模拟一致性</td>
+<td data-label="候选目标">30、60、120 FPS 回放同一条 60 秒输入轨迹，末端里程差 ≤ 0.5 m，侧移差 ≤ 0.1 m</td>
+<td data-label="测量方法">固定车辆、天气和输入时刻，排除碰撞，比较同一模拟时间。碰撞与冲线另做边界测试</td>
+</tr>
+<tr>
+<td data-label="指标">加载与体积</td>
+<td data-label="候选目标">首次可操作菜单 ≤ 5 秒，单文件 ≤ 32 MiB</td>
+<td data-label="测量方法">20 Mbps、80 ms 往返延迟、冷缓存五次取中位数。另记开始比赛到可驾驶的时间</td>
+</tr>
+<tr>
+<td data-label="指标">稳定与保存</td>
+<td data-label="候选目标">连续重试 20 次无崩溃、卡键或叠音。存档异常不阻断发车</td>
+<td data-label="测量方法">覆盖刷新、失焦、切车、断网、存储禁用和版本迁移，逐轮观察内存与音源数量</td>
+</tr>
+<tr>
+<td data-label="指标">玩法理解</td>
+<td data-label="候选目标">至少 8 名初次玩家中，6 人在三次内完成短段，5 人能说出具体失速位置并改善该分段</td>
+<td data-label="测量方法">键盘和触屏各至少 4 人。主持人不提示刹车点，记录有效尝试和退出原因。小样本仅用于发现问题</td>
+</tr>
+</tbody>
+</table>
+<p><strong>缺陷分级</strong>　P0 包括存档破坏、无法启动和可重复崩溃。P1 包括主流程无法完成、计时错误、输入失效或离线关键资源缺失。P0/P1 均阻断正式发布。轻微表现问题记录复现设备、临时处理和复查版本。</p>
+</section><section id="s07"><h2><span>07</span>下一轮工作与社区入口</h2><p>下一轮优先验证驾驶基准与短段计时。下列编号用于路线图讨论，尚未分配负责人或创建对应的 GitHub Issue。</p>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>可独立提交的任务</th>
+<th>验收证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="编号">DRIVE-01</td>
+<td data-label="可独立提交的任务">保存一段固定时间戳的驾驶输入，覆盖制动、反打和增压</td>
+<td data-label="验收证据">提交轨迹、运行命令及 30/60/120 FPS 结果，列出首次偏差位置</td>
+</tr>
+<tr>
+<td data-label="编号">STAGE-01</td>
+<td data-label="可独立提交的任务">定义 8.20–10.82 km 练习起点、加速区和计时线</td>
+<td data-label="验收证据">从相同状态起跑，连续三次重试，原整段最佳保持不变</td>
+</tr>
+<tr>
+<td data-label="编号">PERF-01</td>
+<td data-label="可独立提交的任务">记录两档基准机数据</td>
+<td data-label="验收证据">提交匿名设备表、帧间隔分布、菜单加载与离线体积，标注缺测项</td>
+</tr>
+<tr>
+<td data-label="编号">SAVE-01</td>
+<td data-label="可独立提交的任务">设计稳定车型、赛段、规则标识与迁移样例</td>
+<td data-label="验收证据">保留 07、23 及旧成绩，证明同长度两路线可以独立存储</td>
+</tr>
+<tr>
+<td data-label="编号">PLAY-01</td>
+<td data-label="可独立提交的任务">编写一次无提示的两趟试跑脚本</td>
+<td data-label="验收证据">固定天气、车型和问题顺序，提供可匿名填写的记录表</td>
+</tr>
+</tbody>
+</table>
+<h3>入门任务</h3>
+<ul>
+<li><strong>路书</strong>　在 <code>scripts/road.test.mjs</code> 按入弯和出弯航向差核对左右提示及难度。运行 <code>npm test</code>。</li>
+<li><strong>车库</strong>　在 <code>scripts/keyboard.mjs</code> 增加触屏取消选车的回归用例，刷新后仍保留原车型。</li>
+<li><strong>动效</strong>　在 <code>src/Preview.tsx</code> 验证系统要求减少动效时车库可以静态看车，切车和确认仍可用。</li>
+<li><strong>小屏幕</strong>　在 320 像素宽和低高度横屏下读完指南，检查退出后焦点回到原按钮。</li>
+</ul>
+<p>先查<a href="https://github.com/v1xingyue/fc-game/issues">现有问题</a>，再用任务编号描述想改的内容、测试场景和完成标准。PR 附可复测的命令、截图或数据。素材附来源和可分发许可。流程见<a href="https://github.com/v1xingyue/fc-game/blob/main/CONTRIBUTING.md">贡献指南</a>。</p>
+</section><section id="s08"><h2><span>08</span>制作决策与发行</h2><p><strong>产能与成本</strong>　首个样段分别记录灰盒、环境、车辆、音频、集成、设备验证和返工人日。将一次性工具投入与每公里制作成本分开。路线长度乘实测人日，再加车辆、跨端验证、授权和维护成本，按可投入人力给出乐观与保守区间。团队、预算和交付平台未确认前不排日历档期。</p>
+<p><strong>制作评审</strong>　每轮用同一条路、同一组输入比较主分支与候选版本。制作负责人维护范围与取舍，工程负责人提交性能和兼容性证据，体验负责人整理玩家反馈，发行负责人核对授权与回退。每项结论写明版本、证据、决策和下次复查条件。</p>
+<p><strong>发行门槛</strong>　现有 GitHub Pages 是持续更新的试玩渠道。正式发行另需确定代码与原创素材许可，清点第三方授权、商标、隐私和目标市场要求。商业销售、主机移植、在线竞技、反作弊、账号与付费运营均未立项。批准前不把这些能力写入首发承诺。</p>
+<p><strong>上线以后</strong>　保留上一份已验证构建和迁移前存档样例。发现 P0 时暂停推广，先验证旧版是否能安全读取数据，再决定回退或前向修复。涉及驾驶规则的更新保留旧纪录并区分版本。每次发行公开变更、已知问题、贡献者和下一轮评审结果。</p>
+<p><a href="https://github.com/v1xingyue/fc-game">查看项目源码</a> · <a href="https://github.com/v1xingyue/fc-game/commits/main/ROADMAP.md">查看路线图修订历史</a></p>
+</section>
+<footer><a href="../">返回游戏</a><a href="#top">返回顶部 ↑</a></footer>
+</main></div></body></html>
