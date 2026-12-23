@@ -45,7 +45,10 @@ class Mixer{
  private musicOff=false
  private thunder=0
  private previousShift=0
+ private previousBrake=false
+ private previousSliding=false
  private nextStone=0
+ private nextRev=0
  private lastTime=-1
  private previousAir=false
  private target(node:AudioParam,value:number,s=.045){
@@ -98,7 +101,7 @@ class Mixer{
  pause(on:boolean){if(on)void this.ctx?.suspend();else void this.ctx?.resume()}
  reset(){
   ++this.generation
-  this.player?.stop();this.player=undefined;this.playing=-1;this.thunder=0;this.previousShift=0
+  this.player?.stop();this.player=undefined;this.playing=-1;this.thunder=0;this.previousShift=0;this.previousBrake=false;this.previousSliding=false;this.nextRev=0
   if(!this.ctx)return
   this.lastTime=-1;this.previousAir=false
   for(const layer of [this.motor,this.wind,this.skid,this.road,this.rain,this.turbo]){
@@ -168,6 +171,12 @@ class Mixer{
   const [start,end,d,volume]=tones[kind]
   this.burst(start,end,d,volume)
  }
+ weatherChange(name:string){
+  if(!this.ctx)return
+  const tone=name==='雷雨'?[120,52,.7,.3]:name==='风雪'?[860,260,.42,.12]:name==='夕阳'?[440,760,.32,.1]:[620,980,.2,.08]
+  this.burst(tone[0],tone[1],tone[2],tone[3],0,name==='风雪',1.4)
+  if(name==='雷雨')this.burst(62,38,1.15,.18,.12,true,1.2)
+ }
  note(id:number){
   if(id===8){this.burst(880,1320,.28,.13);this.burst(1320,1760,.38,.11,.12);return}
   if(id===10||id===11){this.burst(260,90,.32,.13,0,true,1.8);return}
@@ -180,7 +189,7 @@ class Mixer{
   this.burst(hard?92:150,hard?35:64,hard?.58:.34,hard?.48:.27)
   this.burst(hard?720:430,hard?160:90,.25,hard?.3:.18,.015,true,2)
  }
- update(phase:Phase,v:number,rpm:number,air:number,shift:number,slide:number,sliding:number,rolling:boolean,surge:number,throttle:boolean){
+ update(phase:Phase,v:number,rpm:number,air:number,shift:number,slide:number,sliding:number,rolling:boolean,surge:number,throttle:boolean,surface:'gravel'|'asphalt'|'rail'='gravel',brake=false){
   const a=this.ctx;if(!a||a.currentTime-this.lastTime<.012)return
   const t=this.lastTime=a.currentTime,w=weather,finish=phase==='finish',aloft=air>.12
   this.target(this.music.gain,this.musicOff?0:aloft?.23:rolling?.44:finish?.83:1.08,.085)
@@ -192,7 +201,10 @@ class Mixer{
   this.target(this.motor.source.playbackRate,.52+rpm*1.51+Math.sin(t*27)*.013,.047)
   this.target(this.motor.filter.frequency,270+rpm*950+(throttle?650:0),.043)
   this.target(this.motor.gain.gain,(.106+rpm*.134+(throttle?.205:0))*(shift?.48:rolling?.32:1))
-  this.target(this.road.gain.gain,aloft?0:speed*.32+slide*.009)
+  const roadTone=surface==='gravel'?420:surface==='rail'?190:275
+  const roadLevel=surface==='gravel'?speed*.38:surface==='rail'?speed*.2:speed*.3
+  this.target(this.road.gain.gain,aloft?0:roadLevel+slide*(surface==='gravel'?.012:.007))
+  this.target(this.road.filter.frequency,roadTone+speed*(surface==='gravel'?620:360),.12)
   this.target(this.wind.gain.gain,speed*(.34+w.snow*.25)+(aloft?.4:0))
   this.target(this.wind.filter.frequency,180+360*speed+80*Math.sin(t*1.67))
   // Follow the car's continuous slide envelope so short handbrake taps blend into road noise.
@@ -203,10 +215,18 @@ class Mixer{
   this.target(this.rain.gain.gain,w.rain*(.13+.035*Math.sin(t*1.7)),.18)
   if(aloft&&!this.previousAir)this.airborne()
   this.previousAir=aloft
+  if(sliding>.19&&!this.previousSliding)this.burst(1180,2150,.12,.12,.0,true,3)
+  this.previousSliding=sliding>.19
+  if(brake&&!this.previousBrake)this.burst(180,72,.2,.13)
+  this.previousBrake=brake
   if(shift>0&&!this.previousShift){
    this.burst(164,55,.18,.18);this.burst(1450,300,.33,.15,.035,true)
   }
   this.previousShift=shift
+  if(throttle&&rpm>.94&&t>this.nextRev){
+   this.nextRev=t+.42
+   this.burst(1850,1050,.09,.045,.0,true,3)
+  }
   if(!aloft&&t>this.nextStone&&(v>9||w.rain>.3)){
    this.nextStone=t+.035+Math.random()*(.16-.075*scrub)
    this.burst(w.rain>.3?4200:2200,550,.06+Math.random()*.06,.066+.024*scrub,0,true,2)

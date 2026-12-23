@@ -27,7 +27,11 @@ function listen(){
    if(!e.repeat)start(true)
    return
   }
-  if(inMenu&&navigate(e)){if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code))sound.ui('move');return}
+  if(inMenu&&navigate(e)){
+   if(['Enter','NumpadEnter','Space'].includes(e.code))sound.ui('confirm')
+   else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code))sound.ui('move')
+   return
+  }
   if(e.code==='KeyF'&&!e.repeat&&document.fullscreenEnabled)void toggleFull()
   if(guide||garage||stagePicker){
    if(e.code==='Escape'&&!e.repeat)useGame.setState({guide:false,garage:false,stagePicker:false})
@@ -44,14 +48,14 @@ function listen(){
     else if(phase==='results')menu()
     sound.ui('back')
     break
-   case 'KeyG':if(!paused&&(phase==='count'||phase==='race'))toggleMap();break
-   case 'KeyC':cameraMode();break
-   case 'KeyM':mute();break
-   case 'KeyB':music();break
-   case 'KeyN':nextSong();break
+   case 'KeyG':if(!paused&&(phase==='count'||phase==='race')){toggleMap();sound.ui('confirm')}break
+   case 'KeyC':cameraMode();sound.ui('move');break
+   case 'KeyM':sound.ui('confirm');mute();break
+   case 'KeyB':music();sound.ui('confirm');break
+   case 'KeyN':nextSong();sound.ui('confirm');break
    case 'Space':requestBoost();sound.ui('confirm');break
    case 'KeyT':changeWeather();sound.ui('confirm');break
-   case 'KeyR':if(phase!=='menu')start(true)
+   case 'KeyR':if(phase!=='menu'){sound.ui('confirm');start(true)}
   }
  }
  const up=(e:KeyboardEvent)=>keys.delete(bind[e.code])
@@ -60,12 +64,21 @@ function listen(){
   const button=(e.target as Element).closest('button')
   if(button&&!button.closest('.touch,.boost-meter'))sound.ui(button.disabled?'error':'confirm')
  }
+ let hovered:HTMLButtonElement|null=null
+ const over=(e:PointerEvent)=>{
+  const button=(e.target as Element).closest('button') as HTMLButtonElement|null
+  if(button&&button!==hovered&&!button.closest('.touch,.boost-meter')){
+   hovered=button
+   sound.ui('move')
+  }
+ }
  const blur=()=>{keys.clear();if(['race','count','intro'].includes(useGame.getState().phase))pause(true)}
  window.addEventListener('keydown',down)
  window.addEventListener('keyup',up)
  window.addEventListener('pointerdown',pointer)
+ window.addEventListener('pointerover',over)
  window.addEventListener('blur',blur)
- return ()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('pointerdown',pointer);window.removeEventListener('blur',blur)}
+ return ()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('pointerdown',pointer);window.removeEventListener('pointerover',over);window.removeEventListener('blur',blur)}
 }
 function Icon({label,children,action}:{label:string,children:ReactNode,action:()=>void}){
  return <button className="icon" aria-label={label} title={label} onClick={action}>{children}</button>

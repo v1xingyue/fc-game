@@ -49,7 +49,7 @@ export function pause(value:boolean){
 export function cameraMode(){set({view:(useGame.getState().view+1)%3})}
 export function changeWeather(){
  const next=forecasts[(forecasts.indexOf(useGame.getState().forecast)+1)%forecasts.length]
- set({forecast:next})
+ set({forecast:next});sound.weatherChange(next)
 }
 export function requestBoost(){
  const s=useGame.getState()
@@ -138,5 +138,6 @@ export function step(dt:number){
   }
  }
  const throttle=phase==='race'&&!c.rolling&&(c.boost>0||(keys.has('up')&&!keys.has('down')))
- sound.update(phase,c.v,c.rpm,c.air,c.shift,Math.abs(c.side),c.sliding,c.rolling>0,c.surge,throttle)
+ const surface=stage.road.frame?'rail':stage.cityStyle?'asphalt':'gravel'
+ sound.update(phase,c.v,c.rpm,c.air,c.shift,Math.abs(c.side),c.sliding,c.rolling>0,c.surge,throttle,surface,c.brake)
 }
