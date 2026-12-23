@@ -1,7 +1,7 @@
 import {useLayoutEffect,useRef,useState,useEffect,Suspense,lazy,type ReactNode} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Warehouse,Zap,SkipForward,Volume2,VolumeX,Maximize,Minimize,Trophy,FlagTriangleRight,Gamepad2,X,Camera,Pause,Sunset,CloudLightning,CloudSun,Snowflake,Music2,Music4,MountainSnow,ArrowUp,ArrowDown,ChevronLeft,ChevronRight,ArrowUpRight,ArrowUpLeft,RotateCcw,House,Play,Route,ChevronsRight} from 'lucide-react'
-import {songs,trackCredit} from './sound'
+import {songs,trackCredit,sound} from './sound'
 import {boostDuration} from './handling'
 import {focusMenu,navigate} from './navigation'
 import {vehicles} from './vehicles'
@@ -18,6 +18,7 @@ const World=lazy(()=>import('./World'))
 const bind:Record<string,string>={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',ShiftLeft:'hand',ShiftRight:'hand'}
 function listen(){
  const down=(e:KeyboardEvent)=>{
+  sound.unlock()
   if(e.metaKey||e.altKey||e.ctrlKey)return
   const {guide,garage,stagePicker,phase,paused}=useGame.getState()
   const inMenu=guide||garage||stagePicker||paused||phase==='menu'||phase==='results'||phase==='intro'
@@ -26,7 +27,7 @@ function listen(){
    if(!e.repeat)start(true)
    return
   }
-  if(inMenu&&navigate(e))return
+  if(inMenu&&navigate(e)){if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code))sound.ui('move');return}
   if(e.code==='KeyF'&&!e.repeat&&document.fullscreenEnabled)void toggleFull()
   if(guide||garage||stagePicker){
    if(e.code==='Escape'&&!e.repeat)useGame.setState({guide:false,garage:false,stagePicker:false})
@@ -41,23 +42,30 @@ function listen(){
    case 'Escape':case 'KeyP':
     if(['count','intro','race'].includes(phase))pause(!paused)
     else if(phase==='results')menu()
+    sound.ui('back')
     break
    case 'KeyG':if(!paused&&(phase==='count'||phase==='race'))toggleMap();break
    case 'KeyC':cameraMode();break
    case 'KeyM':mute();break
    case 'KeyB':music();break
    case 'KeyN':nextSong();break
-   case 'Space':requestBoost();break
-   case 'KeyT':changeWeather();break
+   case 'Space':requestBoost();sound.ui('confirm');break
+   case 'KeyT':changeWeather();sound.ui('confirm');break
    case 'KeyR':if(phase!=='menu')start(true)
   }
  }
  const up=(e:KeyboardEvent)=>keys.delete(bind[e.code])
+ const pointer=(e:PointerEvent)=>{
+  sound.unlock()
+  const button=(e.target as Element).closest('button')
+  if(button&&!button.closest('.touch,.boost-meter'))sound.ui(button.disabled?'error':'confirm')
+ }
  const blur=()=>{keys.clear();if(['race','count','intro'].includes(useGame.getState().phase))pause(true)}
  window.addEventListener('keydown',down)
  window.addEventListener('keyup',up)
+ window.addEventListener('pointerdown',pointer)
  window.addEventListener('blur',blur)
- return ()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur)}
+ return ()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('pointerdown',pointer);window.removeEventListener('blur',blur)}
 }
 function Icon({label,children,action}:{label:string,children:ReactNode,action:()=>void}){
  return <button className="icon" aria-label={label} title={label} onClick={action}>{children}</button>

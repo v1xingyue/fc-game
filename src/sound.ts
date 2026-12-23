@@ -47,6 +47,7 @@ class Mixer{
  private previousShift=0
  private nextStone=0
  private lastTime=-1
+ private previousAir=false
  private target(node:AudioParam,value:number,s=.045){
   node.setTargetAtTime(value,this.ctx!.currentTime,s)
  }
@@ -99,7 +100,7 @@ class Mixer{
   ++this.generation
   this.player?.stop();this.player=undefined;this.playing=-1;this.thunder=0;this.previousShift=0
   if(!this.ctx)return
-  this.lastTime=-1
+  this.lastTime=-1;this.previousAir=false
   for(const layer of [this.motor,this.wind,this.skid,this.road,this.rain,this.turbo]){
    layer.gain.gain.cancelScheduledValues(this.ctx.currentTime);layer.gain.gain.value=0
   }
@@ -161,6 +162,24 @@ class Mixer{
   this.burst(go?880:554,go?880:554,go?.54:.23,.19)
   this.burst(go?1320:830,go?1320:830,.28,.074,.018)
  }
+ ui(kind:'move'|'confirm'|'back'|'error'='confirm'){
+  if(!this.ctx)return
+  const tones={move:[520,680,.065,.045],confirm:[740,1110,.13,.085],back:[420,260,.16,.075],error:[180,120,.22,.1]} as const
+  const [start,end,d,volume]=tones[kind]
+  this.burst(start,end,d,volume)
+ }
+ note(id:number){
+  if(id===8){this.burst(880,1320,.28,.13);this.burst(1320,1760,.38,.11,.12);return}
+  if(id===10||id===11){this.burst(260,90,.32,.13,0,true,1.8);return}
+  this.burst(id===13?330:590,id===13?190:880,.16,.07)
+ }
+ airborne(){
+  this.burst(980,1800,.28,.1,0,true,2.2)
+ }
+ landing(hard=false){
+  this.burst(hard?92:150,hard?35:64,hard?.58:.34,hard?.48:.27)
+  this.burst(hard?720:430,hard?160:90,.25,hard?.3:.18,.015,true,2)
+ }
  update(phase:Phase,v:number,rpm:number,air:number,shift:number,slide:number,sliding:number,rolling:boolean,surge:number,throttle:boolean){
   const a=this.ctx;if(!a||a.currentTime-this.lastTime<.012)return
   const t=this.lastTime=a.currentTime,w=weather,finish=phase==='finish',aloft=air>.12
@@ -182,6 +201,8 @@ class Mixer{
   this.target(this.skid.gain.gain,aloft?0:.18*slip+.68*scrub,aloft?.045:.065)
   this.target(this.skid.filter.frequency,850+650*slip+45*Math.sin(12*t),.09)
   this.target(this.rain.gain.gain,w.rain*(.13+.035*Math.sin(t*1.7)),.18)
+  if(aloft&&!this.previousAir)this.airborne()
+  this.previousAir=aloft
   if(shift>0&&!this.previousShift){
    this.burst(164,55,.18,.18);this.burst(1450,300,.33,.15,.035,true)
   }

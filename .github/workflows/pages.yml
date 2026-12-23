@@ -30,8 +30,8 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: node scripts/check-skills.mjs
-      - run: npm test
       - run: pnpm install --frozen-lockfile
+      - run: npm test
       - name: Exclude local-only music from distribution
         run: test ! -e public/never-look-back.mp3
       - run: pnpm build

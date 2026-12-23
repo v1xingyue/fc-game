@@ -125,12 +125,12 @@ export function step(dt:number){
   const floor=elevation(c.d)
   if(c.air>0||c.vy>0){
    c.vy-=dt*10.8;c.air+=c.vy*dt+elevation(c.d-c.v*dt)-floor
-   if(c.air<=0){c.air=0;c.shock=-1.55;c.vy=0;c.shake=.13;sound.impact()}
+   if(c.air<=0){c.air=0;c.shock=-1.55;c.vy=0;c.shake=.13;sound.landing()}
   }else if(c.v>20&&jumps.some(s=>s<=c.d&&c.d-c.v*dt<s)){
    c.vy=c.v*.11;c.air=.02
   }
   const note=notes[c.call+1]
-  if(note&&c.d>note.at-105){c.call++}
+  if(note&&c.d>note.at-105){c.call++;sound.note(note.id)}
   if(c.d>=length){
    const record=!best||c.time<best
    if(record)try{localStorage.setItem(recordKey(stage),String(c.time))}catch{}
