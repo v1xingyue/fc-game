@@ -2,7 +2,7 @@ import {selectSnowRidge} from './select-stage.mjs'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import catalog from './catalog.mjs'
-const seconds={'never-look-back.mp3':307,'redline.mp3':124,'over-the-pass.mp3':116}
+const seconds={'music/race-night-drive-full.wav':120,'music/gravel-rally-tension-full.wav':120,'never-look-back.mp3':307,'redline.mp3':124,'over-the-pass.mp3':116}
 const [first,...rest]=catalog.songs
 const b=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 try{

@@ -92,6 +92,10 @@ section button:not(.icon){width:100%;height:52px;font-size:18px;margin-top:14px}
  .hints{display:none}
  .chrono{font-size:11px;gap:2px}.chrono strong{font-size:27px}
  .note{font-size:17px}.note svg{width:22px;height:22px}
+ .race-music{display:flex;position:absolute;top:13%;left:4%;z-index:1;align-items:center;gap:5px;height:30px;padding:0 5px;border:1px solid #ffffff42;border-radius:18px;background:#08111c9e;backdrop-filter:blur(8px);font-size:11px;font-weight:700;max-width:52vw}
+ .race-music span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:30vw}
+ .race-music button{width:24px;height:24px;border-radius:50%;background:#ffffff18}
+ .race-music svg{width:15px}
 }
 @media(max-aspect-ratio: 6/5){
  .home{background:linear-gradient(#04122082,transparent 48%,#07101b20 63%,#060c15fa 94%),url('/rush.png') 71% center/cover}
@@ -136,10 +140,14 @@ section .options .forecast{width:auto;flex:1;margin:0;padding:0;font-size:15px}
 .effect-label:not(:empty){padding:.2em 1.4em;background:linear-gradient(90deg,transparent,#ec4f18de,transparent)}
 @media(max-width:600px){.effect-label{top:27%}.race .tools .icon{width:32px;height:32px}.info{gap:4px}.forecast{gap:3px}}
 @media(max-width:355px){.info>i:nth-child(2),.info>span:nth-child(3){display:none}.options{gap:4px}.options .icon{width:32px;height:32px}section{padding:16px}.race .tools{gap:2px}}
+.track-switch{display:flex;align-items:center;gap:4px}
+.track-step{width:30px;height:30px;border:1px solid #ffffff4a;border-radius:50%;background:#0d151e80;backdrop-filter:blur(9px)}
+.track-step:hover{background:#ffffff3a;border-color:white}
 .track{height:46px;border:1px solid #ffffff61;border-radius:30px;background:#0d151e80;backdrop-filter:blur(9px);font-size:14px;font-weight:600;padding:0 16px;gap:11px}
 .track:hover{background:#111b27bb;border-color:#fff}
 .wave{display:flex;align-items:center;gap:2px}
 .wave i{width:2px;background:#ff793c;border-radius:1px}
+.race-music{display:none}
 section button.track:not(.icon){height:39px;font-size:14px}
 .boost-meter{display:flex;align-items:stretch;flex-direction:column;gap:6px;margin:0 0 5px;width:100%;padding:9px 8px 8px;color:#f1f9ff;background:linear-gradient(105deg,#08141ed9,#0c1a28a6);transform:skew(-9deg);text-shadow:0 1px 3px #000;font:600 14px system-ui;letter-spacing:.04em}
 .boost-meter:disabled{cursor:default;pointer-events:none}
@@ -160,7 +168,7 @@ section button.track:not(.icon){height:39px;font-size:14px}
  .boost-meter b{font-size:17px}
  .boost-meter.ready::before{content:'点击释放';position:absolute;bottom:104%;right:2px;font-size:15px;text-shadow:0 2px 4px #000;letter-spacing:.1em}
 }
-@media(max-width:600px),(max-height:540px){header .track{height:36px;gap:5px;padding:0 10px;font-size:12px}header .wave{display:none}}
+@media(max-width:600px),(max-height:540px){header .track{height:36px;gap:5px;padding:0 10px;font-size:12px}header .wave{display:none}.track-step{width:25px;height:25px}}
 @media(max-width:470px){header .tools{gap:5px}header .icon{width:32px;height:32px}header .track{padding:0 8px;height:32px}header .track svg{width:12px}}
 @media(max-width:385px){header .logo{font-size:17px}header .track{padding:0 5px;font-size:11px}}
 @media(max-width:345px){header .logo{font-size:14px}header .track svg{display:none}}

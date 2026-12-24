@@ -61,6 +61,12 @@ export function nextSong(){
  set({track:next})
  if(phase==='race'||phase==='count'||phase==='intro')void sound.playScore(phase==='race'?10:phase==='count'?5+car.elapsed:car.elapsed,false,next)
 }
+export function previousSong(){
+ const {track,phase}=useGame.getState()
+ const previous=(track+songs.length-1)%songs.length
+ set({track:previous})
+ if(phase==='race'||phase==='count'||phase==='intro')void sound.playScore(phase==='race'?10:phase==='count'?5+car.elapsed:car.elapsed,false,previous)
+}
 export function music(){
  const musicOff=!useGame.getState().musicOff
  set({musicOff});sound.toggleMusic(musicOff)

@@ -6,7 +6,7 @@ function reveal(target:HTMLButtonElement){
 function controls(){
  const scope=document.querySelector('[role="dialog"]')??document.querySelector('[data-menu]')
  return Array.from(scope?.querySelectorAll<HTMLButtonElement>('button:enabled')??[])
-  .filter(button=>button.getClientRects().length)
+  .filter(button=>button.tabIndex>=0&&button.getClientRects().length)
 }
 export function focusMenu(preferred?:HTMLElement|null){
  const buttons=controls()

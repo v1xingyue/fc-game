@@ -5,7 +5,7 @@ import {songs,trackCredit,sound} from './sound'
 import {boostDuration} from './handling'
 import {focusMenu,navigate} from './navigation'
 import {vehicles} from './vehicles'
-import {chooseVehicle,chooseStage,nextSong,requestBoost,useGame,car,start,menu,pause,cameraMode,mute,music,changeWeather,clock,keys} from './game'
+import {chooseVehicle,chooseStage,nextSong,previousSong,requestBoost,useGame,car,start,menu,pause,cameraMode,mute,music,changeWeather,clock,keys} from './game'
 import {stages,type Stage} from './stages'
 import '@fontsource/barlow-condensed/latin-600.css'
 import '@fontsource/barlow-condensed/latin-800-italic.css'
@@ -54,6 +54,8 @@ function listen(){
    case 'KeyM':sound.ui('confirm');mute();break
    case 'KeyB':music();sound.ui('confirm');break
    case 'KeyN':nextSong();sound.ui('confirm');break
+   case 'BracketLeft':previousSong();sound.ui('confirm');break
+   case 'BracketRight':nextSong();sound.ui('confirm');break
    case 'Space':requestBoost();sound.ui('confirm');break
    case 'KeyT':changeWeather();sound.ui('confirm');break
    case 'KeyR':if(phase!=='menu'){sound.ui('confirm');start(true)}
@@ -111,10 +113,14 @@ function WeatherSwitch(){
 }
 function TrackSwitch(){
  const track=useGame(s=>s.track)
- return <button className="track" onClick={nextSong} aria-label={'切换配乐 · '+songs[track]} title="下一首 (N)">
-  <span className="wave" aria-hidden>{[6,14,9,19,12,7].map((height,i)=><i key={i} style={{height}}/>)}</span>
-  <span>{songs[track]}</span><SkipForward size={15} fill="currentColor"/>
- </button>
+ return <div className="track-switch" role="group" aria-label="切换配乐">
+  <button className="track-step" tabIndex={-1} onClick={previousSong} aria-label="上一首配乐" title="上一首 ([)"><ChevronLeft size={15}/></button>
+  <button className="track" onClick={nextSong} aria-label={'切换配乐 · '+songs[track]} title="下一首 (N)">
+   <span className="wave" aria-hidden>{[6,14,9,19,12,7].map((height,i)=><i key={i} style={{height}}/>)}</span>
+   <span>{songs[track]}</span><SkipForward size={15} fill="currentColor"/>
+  </button>
+  <button className="track-step" tabIndex={-1} onClick={nextSong} aria-label="下一首配乐" title="下一首 (N)"><ChevronRight size={15}/></button>
+ </div>
 }
 function startOnStage(stage:Stage,skipIntro=false){
  chooseStage(stage)
@@ -192,7 +198,7 @@ const closeGuide=()=>useGame.setState({guide:false})
 function Guide(){
  return <div className="shade" onClick={closeGuide}><section onClick={e=>e.stopPropagation()} role="dialog" aria-label="操作指南">
  <div className="row"><h2>操作指南</h2><Icon label="关闭" action={closeGuide}><X/></Icon></div>
- {['菜单选择|↑ ↓ ← →','确认|Enter|Space','返回|Esc','全屏|F','加速|W|↑','刹车|S|↓','左右转向|A D|← →','手刹漂移|Shift','释放超增压|Space','切换配乐|N','切换视角|C','附近 / 全程地图|G','暂停 / 继续|Esc','重新发车|R','切换天气|T','配乐 / 全部声音|B|M'].map(t=>{
+ {['菜单选择|↑ ↓ ← →','确认|Enter|Space','返回|Esc','全屏|F','加速|W|↑','刹车|S|↓','左右转向|A D|← →','手刹漂移|Shift','释放超增压|Space','切换配乐|[ 上一首|] / N 下一首','切换视角|C','附近 / 全程地图|G','暂停 / 继续|Esc','重新发车|R','切换天气|T','配乐 / 全部声音|B|M'].map(t=>{
  const [label,...bindings]=t.split('|')
  return <div className="line" key={t}>{label}<div>{bindings.map(b=><kbd key={b}>{b}</kbd>)}</div></div>})}
  <p>转向时短按手刹起漂，松开后反打回正。漂移积攒超增压，满格后在直道按空格或点能量条，持续 3 秒。刹车、碰撞和驶入路肩会中断加速。</p>
@@ -227,6 +233,7 @@ function Driving(){
  <div className="chrono"><span>0{sector+1} / {String(sectors.length).padStart(2,'0')}　{sectors[sector].name}</span><strong>{clock(c.time)}</strong><div className="progress"><i style={{width:c.d/length*100+'%'}}/>{sectors.slice(1).map(sec=><b key={sec.at} style={{left:sec.at/length*100+'%'}}/>)}</div><small>剩余　{(remaining/1000).toFixed(2)} KM</small></div>
  <div className="tools"><Icon label={'视角 · '+['追尾','引擎盖','驾驶舱'][view]} action={cameraMode}><Camera/></Icon><Display/><Icon label="暂停" action={()=>pause(true)}><Pause/></Icon></div>
  <StageMap distance={c.d} offset={c.x} drift={c.drift}/>
+ <div className="race-music" aria-label="比赛配乐切换"><button onClick={previousSong} aria-label="上一首配乐"><ChevronLeft/></button><span>{songs[track]}</span><button onClick={nextSong} aria-label="下一首配乐"><ChevronRight/></button></div>
  {phase==='count'?<div className="center"><strong key={Math.ceil(5-c.elapsed)}>{Math.ceil(5-c.elapsed)}</strong><span>按住油门准备发车</span></div>:c.elapsed<.8?<div className="center"><strong>GO!</strong></div>:n&&c.d<n.end&&<div className={'note '+(n.label.endsWith('2')?'warning':'')}>
  {n.dir?(n.dir===1?<ArrowUpRight/>:<ArrowUpLeft/>):n.id===8?<FlagTriangleRight/>:n.id===13?<ArrowDown/>:<ArrowUp/>}
  <b>{n.label}</b><span>{n.at>c.d?Math.ceil(n.at-c.d)+' M':n.label.endsWith('2')?'减速':'通过'}</span></div>}
