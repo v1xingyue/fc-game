@@ -32,6 +32,22 @@ try{
  await p.waitForTimeout(425)
  assert(await p.evaluate(()=>s.sound.music.gain.value<.04))
  await p.keyboard.press('b')
+ const scrapes=await p.evaluate(()=>{
+  const contacts=[]
+  for(const sign of [-1,1]){
+   Object.assign(g.car,{d:600,x:sign*4.6,v:18,side:sign*5,drift:sign*.45,hit:0})
+   const before=g.car.collisions
+   g.step(.01)
+   contacts.push({hits:g.car.collisions-before,outer:Math.abs(g.car.x)+
+    1.2*Math.cos(g.car.drift)+2.5*Math.abs(Math.sin(g.car.drift)),side:g.car.side*sign})
+  }
+  return contacts
+ })
+ for(const contact of scrapes){
+  assert.equal(contact.hits,1)
+  assert(contact.outer<=5.9&&contact.side<0,'drifting body stays inside the roadside barrier')
+ }
+ await p.evaluate(()=>Object.assign(g.car,{hit:0,drift:0}))
  await p.evaluate(()=>Object.assign(g.car,{d:2220,v:33,x:0,side:0,call:10}))
  await p.waitForTimeout(500);await shot('snow')
  await p.evaluate(()=>{

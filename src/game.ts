@@ -111,16 +111,22 @@ export function step(dt:number){
   c.time+=dt
   drive(c,dt,keys,stage.road)
   c.hit=Math.max(0,c.hit-dt)
-  if(Math.abs(c.x)>5.95){
+  // Project the fleet's body envelope (including mirrors and bumpers)
+  // onto the road normal. A drifting car reaches the rail tail-first.
+  const halfSpan=1.2*Math.cos(c.drift)+2.5*Math.abs(Math.sin(c.drift))
+  // The narrowest roadside gate face is at 5.94 m; the stunt deck rail is at 6.96 m.
+  const lateralLimit=(stage.road.frame?6.9:5.9)-halfSpan
+  if(Math.abs(c.x)>lateralLimit){
    if(c.hit===0){
     const flip=c.v>30&&Math.abs(c.side)>8&&c.d<length-60&&c.air<.1
     cancelBoost(c);c.collisions++;c.shake=.24;c.hit=.72;sound.impact(true)
     if(flip){
-     c.rollDir=Math.sign(c.x);c.rolling=1;c.rollStart=c.rollDir*5.3
+     c.rollDir=Math.sign(c.x);c.rolling=1;c.rollStart=c.rollDir*(lateralLimit-.35)
      c.rolls++;c.v*=.71;c.sliding=0;c.driftHold=0
     }else c.v*=.58
    }
-   c.x=Math.sign(c.x)*(c.rolling?5.3:5.94);c.side=-Math.sign(c.x)*4
+   c.x=c.rolling?c.rollStart:Math.sign(c.x)*(lateralLimit-.01)
+   c.side=-Math.sign(c.x)*4
   }
   c.d+=Math.max(c.v*.74, c.v-Math.abs(c.side)*.18)*dt
   c.peak=Math.max(c.peak,c.v)

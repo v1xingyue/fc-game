@@ -16,7 +16,9 @@ export function cancelBoost(c:Vehicle){
 export function drive(c:Vehicle,dt:number,keys:ReadonlySet<string>,{heading,slope}:Road=mountain){
  const gas=keys.has('up'),hand=keys.has('hand'),brake=keys.has('down')
  const input=Number(keys.has('right'))-Number(keys.has('left'))
- const grounded=c.air<.05,gravel=Math.abs(c.x)>4.7
+ // The outside tyres reach the 5.4 m road edge before the car centre does.
+ const tyreSpan=Math.cos(c.drift)+1.45*Math.abs(Math.sin(c.drift))
+ const grounded=c.air<.05,gravel=Math.abs(c.x)+tyreSpan>5.4
  const grip=1-weather.wet*.18-weather.snow*.13
  const speed=clamp(c.v/60)
  const curvature=(heading(c.d+5)-heading(c.d-5))/10

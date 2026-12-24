@@ -121,7 +121,8 @@ export function cityscape(style:CityStyle,road:Road,add:Add,random:()=>number,pa
   }
   const nearSite=siteDistances.some(d=>Math.abs(s-d)<32)
   if(!hill&&s%6===0&&s>18){
-   const d=8.65+random()*.48
+   // The crosswise hedge card spans 6.3 m; keep its inner tip behind the rail.
+   const d=9.95+random()*.48
    const h=.55+random()*.7
    const y=bank(s,d*sign)
    add(at(d,y+h*.42),a,4.7,h*1.32,1,southern?'#80a951':'#9a9752',plane,leaves)
