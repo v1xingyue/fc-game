@@ -14,8 +14,8 @@
 | public/rush.png、public/sky.png | 使用图像生成工具制作的封面与山景 |
 | public/redline.mp3 | 《红线脉冲》，由 scripts/redline.cjs 合成 |
 | public/over-the-pass.mp3、public/arrival.mp3 | 《越过风口》及冲线尾声，编曲见 scripts/score.cjs |
-| public/music/race-night-drive-full.wav、public/music/gravel-rally-tension-full.wav | 使用 Sound 生成的原创器乐赛车完整循环曲；无第三方采样或歌词，用于比赛配乐 |
-| public/music/mountain-pulse-rally.wav | 使用 Sound 生成的原创无歌词器乐赛车完整循环曲；无第三方采样，用于可切换的比赛配乐 |
+| public/music/race-night-drive-full.mp3、public/music/gravel-rally-tension-full.mp3 | 使用 Sound 生成的原创器乐赛车完整循环曲；无第三方采样或歌词，用于比赛配乐 |
+| public/music/mountain-pulse-rally.mp3 | 使用 Sound 生成的原创无歌词器乐赛车完整循环曲；无第三方采样，用于可切换的比赛配乐 |
 | 引擎、雨声、碰撞与换挡 | src/sound.ts 使用 Web Audio 合成 |
 | public/sfx/ui-*、boost-rise、impact-low | Kenney sound effects（经 OpenGameArt CC0 镜像获取），用于 UI、增压与碰撞采样层；未改编为独立音轨 |
 | public/sfx/engine-*、car-passby、race-swoosh | Mixkit 免费音效库的车辆/高速预览素材，嵌入游戏作为音效层使用，不单独再分发 |
