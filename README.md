@@ -177,7 +177,7 @@ node scripts/fleet.mjs offline
 
 项目源码目前公开可读，项目自有代码和素材的开源许可尚未确定。公开仓库本身不代表获得了自由修改和再分发的授权。第三方字体、依赖和工具按各自许可使用，详见 [CREDITS.md](CREDITS.md) 和构建生成的 `NOTICES.txt`。
 
-游戏通过 React Three Fiber 和 Three.js 实时渲染，车模、地形、路面和粒子由代码生成。封面和山景由图像生成工具制作。引擎、换挡、风雨、碰撞和轮胎声由 Web Audio 合成。路书只显示图标和文字，不含语音。标题字体 Ma Shan Zheng 的许可证见 public/title-license.txt，数字字体 Barlow Condensed 的许可证见 public/barlow-license.txt。
+游戏通过 React Three Fiber 和 Three.js 实时渲染，车模、地形、路面和粒子由代码生成。PixelFX（MIT）用于雨雪、落地、碰撞、增压和冲线的像素特效层。引擎、换挡、风雨、碰撞和轮胎声由 Web Audio 参数化合成，UI、增压和碰撞还叠加了 Kenney CC0 采样。路书只显示图标和文字，不含语音。标题字体 Ma Shan Zheng 的许可证见 public/title-license.txt，数字字体 Barlow Condensed 的许可证见 public/barlow-license.txt。
 
 公开版默认播放《红线脉冲》，按 N 可切换到《越过风口》。所有音乐均从游戏文件加载。
 

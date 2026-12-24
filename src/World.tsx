@@ -224,7 +224,9 @@ function Scene({course}:{course:Stage}){
   }else{
    const x=c.x-(view===2?.32:0)
    look(c.d+.24,x,(view===1?1.29:1.36)+c.air+shake*.46,c.d+16,x+c.drift*4,1.17+c.air)
-   fov=(view===1?69:78)+c.v*.19
+   // Keep the hood and cockpit perspective readable at speed. The old linear
+   // FOV expansion made the interior look like a flat HUD overlay above 240 km/h.
+   fov=(view===1?67:73)+Math.min(c.v*.12,9)
   }
   cam.up.set(0,1,0)
   if(orientation)cam.up.applyQuaternion(orientation)

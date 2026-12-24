@@ -2,7 +2,7 @@ import type {Phase} from './game'
 import {weather} from './climate'
 declare const __RALLY_MUSIC__:typeof import('./music.json')
 const catalog=__RALLY_MUSIC__
-declare global {interface Window {rallyScore?:string[]}}
+declare global {interface Window {rallyScore?:string[];rallySfx?:Record<string,string>}}
 export const songs=catalog.songs.map(song=>song.title)
 const tracks=[...catalog.songs.map(song=>song.file),catalog.finish]
 export const trackCredit=(index:number)=>catalog.songs[index].credit
@@ -36,6 +36,7 @@ class Mixer{
  private wind!:Layer
  private noise!:AudioBuffer
  private score:(Promise<AudioBuffer>|undefined)[]=[]
+ private samples:Record<string,Promise<AudioBuffer|undefined>|undefined>={}
  private fade?:GainNode
  private turbo!:Layer
  private player?:AudioBufferSourceNode
@@ -53,6 +54,17 @@ class Mixer{
  private previousAir=false
  private target(node:AudioParam,value:number,s=.045){
   node.setTargetAtTime(value,this.ctx!.currentTime,s)
+ }
+ private sample(file:string,volume=.2,rate=1,delay=0){
+  const a=this.ctx;if(!a)return
+  const url=window.rallySfx?.[file]??'./sfx/'+file
+  const buffer=this.samples[file]??=(fetch(url).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).catch(()=>undefined))
+  void buffer.then(b=>{
+   if(!b||this.ctx!==a)return
+   const source=a.createBufferSource(),gain=a.createGain()
+   source.buffer=b;source.playbackRate.value=rate;gain.gain.value=volume
+   source.connect(gain).connect(this.fx);source.start(a.currentTime+delay)
+  })
  }
  unlock(){
   if(!window.AudioContext)return
@@ -137,6 +149,7 @@ class Mixer{
   for(const [i,n] of [660,990,1320].entries())this.burst(n,n,.29,.091,i*.064)
  }
  ignite(){
+  this.sample('boost-rise.mp3',.2,.86)
   this.burst(169,41,.65,.44);this.burst(340,2750,.93,.6,0,true)
   this.burst(207,572,.46,.067,.09)
  }
@@ -155,6 +168,7 @@ class Mixer{
   }
  }
  impact(crash=false){
+  this.sample('impact-low.mp3',crash?.24:.13,crash?.78:.95)
   this.burst(108,31,.56,.59);this.burst(465,93,.45,.79,0,true)
   if(crash){
    this.burst(3100,540,.71,.63,.02,true)
@@ -167,6 +181,9 @@ class Mixer{
  }
  ui(kind:'move'|'confirm'|'back'|'error'='confirm'){
   if(!this.ctx)return
+  if(kind==='move')this.sample('ui-hover.wav',.08,.92)
+  else if(kind==='confirm')this.sample('ui-confirm.wav',.16,1)
+  else if(kind==='back')this.sample('ui-click.wav',.12,.78)
   const tones={move:[520,680,.065,.045],confirm:[740,1110,.13,.085],back:[420,260,.16,.075],error:[180,120,.22,.1]} as const
   const [start,end,d,volume]=tones[kind]
   this.burst(start,end,d,volume)
@@ -186,6 +203,7 @@ class Mixer{
   this.burst(980,1800,.28,.1,0,true,2.2)
  }
  landing(hard=false){
+  this.sample('impact-low.mp3',hard?.28:.16,hard?.72:.9)
   this.burst(hard?92:150,hard?35:64,hard?.58:.34,hard?.48:.27)
   this.burst(hard?720:430,hard?160:90,.25,hard?.3:.18,.015,true,2)
  }

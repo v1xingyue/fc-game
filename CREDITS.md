@@ -15,6 +15,8 @@
 | public/redline.mp3 | 《红线脉冲》，由 scripts/redline.cjs 合成 |
 | public/over-the-pass.mp3、public/arrival.mp3 | 《越过风口》及冲线尾声，编曲见 scripts/score.cjs |
 | 引擎、雨声、碰撞与换挡 | src/sound.ts 使用 Web Audio 合成 |
+| public/sfx/* | Kenney sound effects（经 OpenGameArt CC0 镜像获取），用于 UI、增压与碰撞采样层；未改编为独立音轨 |
+| PixelFX 屏幕特效 | [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx)，MIT；用于雨雪、落地、碰撞、增压和冲线的像素特效层 |
 
 《越过风口》和冲线尾声使用 S. Christian Collins 的 GeneralUser GS 音色库渲染。仓库仅提供成品录音和编曲代码。该音色库允许音乐制作及商业录音，其作者也说明部分历史采样来源无法完全追溯。音色库与说明见 https://github.com/mrbumpy409/GeneralUser-GS 。
 
@@ -26,3 +28,5 @@
 - 可选录音 public/never-look-back.mp3 不随项目提供。项目不授予其使用或再分发权。公开发布前请使用干净的工作区。
 
 新增素材时，请记录路径、作者、来源、许可、改动及署名方式。保留第三方许可和所需声明。
+
+Kenney 音效来源：[OpenGameArt CC0 镜像](https://github.com/zuujis-cc0/opengameart-kenney-sound-effect)，原始素材为 Kenney，按 CC0 使用。PixelFX 代码与特效按 MIT 许可使用；本项目只调用其运行时模块，未修改库源文件。

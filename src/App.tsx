@@ -11,6 +11,7 @@ import '@fontsource/barlow-condensed/latin-600.css'
 import '@fontsource/barlow-condensed/latin-800-italic.css'
 import {StageMap,StagePreview,toggleMap} from './StageMap'
 import {Interior} from './Interior'
+import {PixelFx} from './PixelFx'
 import './style.css'
 const Preview=lazy(()=>import('./Preview'))
 const toggleFull=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
@@ -220,6 +221,7 @@ function Driving(){
  if(phase==='intro')return <div className="cinema" data-menu><div className="intro"><b>{stage.code}　/　{(length/1000).toFixed(2)} KM</b><h2>{stage.name}</h2></div><button onClick={()=>start(true)}>跳过开场 <ChevronsRight/></button><p>♫　{songs[track]}　 /　 {trackCredit(track)}</p></div>
  if(phase==='finish')return <div className="cinema end"><p>有些路，一生只为跑一次。</p></div>
  return <div className="race">
+ <PixelFx/>
  {c.surge>.01&&<div className="rush" style={{opacity:c.surge}}/>}
  {view!==0&&!c.rolling&&<Interior cab={view===2}/>}
  <div className="chrono"><span>0{sector+1} / {String(sectors.length).padStart(2,'0')}　{sectors[sector].name}</span><strong>{clock(c.time)}</strong><div className="progress"><i style={{width:c.d/length*100+'%'}}/>{sectors.slice(1).map(sec=><b key={sec.at} style={{left:sec.at/length*100+'%'}}/>)}</div><small>剩余　{(remaining/1000).toFixed(2)} KM</small></div>
