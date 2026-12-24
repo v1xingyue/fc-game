@@ -8,7 +8,7 @@ const b=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 try{
  const p=await b.newPage({viewport:{width:393,height:852},hasTouch:true})
  const errors=[],external=[]
- p.on('pageerror',err=>errors.push(err.message))
+ p.on('pageerror',err=>{errors.push(err.message);console.error(err.message)})
  p.on('request',req=>{if(/^https?:/.test(req.url()))external.push(req.url().slice(0,80))})
  await p.context().setOffline(true)
  await p.addInitScript(()=>{
@@ -25,7 +25,13 @@ try{
  await p.getByText(first.title,{exact:true}).waitFor()
  await p.screenshot({path:'/tmp/apex-classic.jpg',quality:85})
  await selectSnowRidge(p,'tap')
- await p.waitForFunction(v=>Math.floor(window.streams[0]?.buffer.duration)===v,seconds[first.file])
+ const checkPlayback=async(song,previousCount)=>{
+  await p.waitForFunction(count=>window.streams.length>count,previousCount)
+  const duration=await p.evaluate(()=>window.streams.at(-1).buffer.duration)
+  console.log(song.title,duration)
+  assert(Math.abs(duration-seconds[song.file])<1,`${song.title}: decoded ${duration}s`)
+ }
+ await checkPlayback(first,0)
  await p.getByText('跳过开场').waitFor()
  const info=await p.evaluate(()=>{
   const source=window.streams[0]
@@ -39,8 +45,10 @@ try{
  await p.getByText('继续比赛').tap()
  await p.waitForFunction(()=>window.streams.at(-1).context.state==='running')
  for(const song of [...rest,first]){
+  const count=await p.evaluate(()=>window.streams.length)
   await p.keyboard.press('n')
-  await p.waitForFunction(v=>Math.floor(window.streams.at(-1).buffer.duration)===v,seconds[song.file])
+  await p.locator('.race-music').getByText(song.title,{exact:true}).waitFor({state:'attached'})
+  await checkPlayback(song,count)
  }
  assert.deepEqual(external,[])
  assert.deepEqual(errors,[])
