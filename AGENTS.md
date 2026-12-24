@@ -5,7 +5,7 @@
 ## 从克隆到第一次修改
 
 - 使用 Git、Node.js 24 和 npm。在根目录执行 `npm start`，它用固定版本的 pnpm 安装锁定依赖并启动 Vite。后续用 `npm run dev`。需要新增依赖时使用 pnpm，保持仓库只有 pnpm 锁文件。
-- 首次接手可用 [`$apex-rally-dev`](.agents/skills/apex-rally-dev/SKILL.md)。涉及 3D 模型、镜头、物理、特效或音频，按需读取 [`$threejs-game-dev`](.agents/skills/threejs-game-dev/SKILL.md) 的对应参考。界面、布局与焦点参见 [`$ui-ux-pro-max`](.agents/skills/ui-ux-pro-max/SKILL.md)。
+- 首次接手可用 [`$apex-rally-dev`](.agents/skills/apex-rally-dev/SKILL.md)。涉及 3D 模型、镜头、物理、特效或音频，按需读取 [`$threejs-game-dev`](.agents/skills/threejs-game-dev/SKILL.md) 的对应参考；涉及赛车级音乐、音效、授权素材或离线音频，读取 [`$apex-rally-audio`](.agents/skills/apex-rally-audio/SKILL.md)。界面、布局与焦点参见 [`$ui-ux-pro-max`](.agents/skills/ui-ux-pro-max/SKILL.md)。
 - 回归测试和故障复现使用 [`$apex-rally-test`](.agents/skills/apex-rally-test/SKILL.md)，部署排查使用 [`$apex-rally-pages`](.agents/skills/apex-rally-pages/SKILL.md)。其他 Agent 可直接读取对应的 SKILL.md。改动技能后运行 `node scripts/check-skills.mjs`，新增引用和本地资源一并提交。
 - [README](README.md) 面向玩家和开发者，包含键位、资源说明和启动命令。以下规则描述当前实现。用户要求改变玩法时，同步更新受影响的文档和测试。
 
@@ -44,6 +44,14 @@
 2. **圈定改动**。沿输入、状态、模拟、渲染的顺序定位原因，优先修改负责该行为的模块。涉及多端时先说明网页、离线和触屏各自的影响。不要顺带更换基础框架或改写无关文件。
 3. **实现与回归**。运行 `npm run build`。浏览器测试首次运行前执行 `npx playwright install chromium`。网页脚本固定访问 127.0.0.1:5173，先确认该端口运行的是当前工作区。按下表选择测试，新增行为补相应断言。
 4. **交付**。执行 `git diff --check`，检查新增文件、资源授权与实际差异。报告已验证行为、未覆盖项和已知限制。提交前核对作者、提交者、远端和登录身份，使用贡献者自己的身份。仅在用户授权的范围内提交、推送和发布。
+
+## 经验沉淀与工作流优化
+
+- 只有能改变后续决策、减少重复排查或约束高风险操作的经验才沉淀；一次性的偶发现象不扩写成规则。
+- 可复用经验优先写入最接近的 Skill：音频写入 `apex-rally-audio`，视图写入 `apex-rally-views`，测试写入 `apex-rally-test`。跨领域的流程约束才写入本节。
+- 每条沉淀至少说明：触发场景、正确判断、实施位置、验证命令、已知边界。来源、许可和外部服务限制必须写清楚。
+- 新增或修改 Skill 后运行 `node scripts/check-skills.mjs`；若引用了脚本、参考或资源，确认它们同一提交可用。不要把完整聊天记录、临时日志或未经验证的猜测放进 Skill。
+- 每次交付前检查“这次是否发现可复用经验”：若有，先更新 Skill/参考，再运行验证，最后与功能改动一起提交；若没有，不为了形式新增文档。
 
 | 改动 | 验证命令或场景 |
 | --- | --- |

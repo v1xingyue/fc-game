@@ -42,7 +42,7 @@ git clone https://github.com/v1xingyue/fc-game.git && cd fc-game && npm start
 git clone https://github.com/v1xingyue/fc-game.git && cd fc-game && codex '使用 $apex-rally-dev 启动游戏，了解项目结构，等待我的开发任务。'
 ```
 
-如果已经克隆，在 Codex 中打开仓库根目录，或在该目录执行 `codex`。确认信任该项目后，在新会话输入 `$` 选择技能。六套技能随 Git 分发，无需另装到个人目录。
+如果已经克隆，在 Codex 中打开仓库根目录，或在该目录执行 `codex`。确认信任该项目后，在新会话输入 `$` 选择技能。七套技能随 Git 分发，无需另装到个人目录。
 
 | 技能 | 可直接输入的任务 |
 | --- | --- |
@@ -52,6 +52,7 @@ git clone https://github.com/v1xingyue/fc-game.git && cd fc-game && codex '使�
 | [`$ui-ux-pro-max`](.agents/skills/ui-ux-pro-max/SKILL.md) | 检查窄屏菜单、焦点和触屏交互 |
 | [`$apex-rally-test`](.agents/skills/apex-rally-test/SKILL.md) | 测试键盘选车、增压与离线启动 |
 | [`$apex-rally-pages`](.agents/skills/apex-rally-pages/SKILL.md) | 核对 gh-pages 的发布状态和线上版本 |
+| [`$apex-rally-audio`](.agents/skills/apex-rally-audio/SKILL.md) | 设计赛车级音效、授权素材和离线音频管线 |
 
 Three.js 技能包含 13 份项目参考。UI 检索使用仓库里的 Python 3 标准库脚本和 CSV，无需 API 密钥。安装 Python 3 后可运行 `node scripts/check-skills.mjs` 检查技能文件、参考链接与检索功能。仅启动游戏无需 Python 或 Codex。
 
@@ -177,7 +178,7 @@ node scripts/fleet.mjs offline
 
 项目源码目前公开可读，项目自有代码和素材的开源许可尚未确定。公开仓库本身不代表获得了自由修改和再分发的授权。第三方字体、依赖和工具按各自许可使用，详见 [CREDITS.md](CREDITS.md) 和构建生成的 `NOTICES.txt`。
 
-游戏通过 React Three Fiber 和 Three.js 实时渲染，车模、地形、路面和粒子由代码生成。PixelFX（MIT）用于雨雪、落地、碰撞、增压和冲线的像素特效层。引擎、换挡、风雨、碰撞和轮胎声由 Web Audio 参数化合成，UI、增压和碰撞还叠加了 Kenney CC0 采样。路书只显示图标和文字，不含语音。标题字体 Ma Shan Zheng 的许可证见 public/title-license.txt，数字字体 Barlow Condensed 的许可证见 public/barlow-license.txt。
+游戏通过 React Three Fiber 和 Three.js 实时渲染，车模、地形、路面和粒子由代码生成。PixelFX（MIT）用于雨雪、落地、碰撞、增压和冲线的像素特效层。引擎使用 Mixkit 车辆录音与 Web Audio 参数化层叠加，换挡、风雨、碰撞和轮胎声由 Web Audio 与 Kenney CC0 采样共同驱动。路书只显示图标和文字，不含语音。标题字体 Ma Shan Zheng 的许可证见 public/title-license.txt，数字字体 Barlow Condensed 的许可证见 public/barlow-license.txt。
 
 公开版默认播放《红线脉冲》，按 N 可切换到《越过风口》。所有音乐均从游戏文件加载。
 

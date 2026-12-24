@@ -1,0 +1,4 @@
+interface:
+  display_name: "巅峰飞驰音频开发"
+  short_description: "AAA-style rally audio workflow"
+  default_prompt: "Use $apex-rally-audio to design and validate AAA-style rally music, sound effects, mixing, and offline assets."

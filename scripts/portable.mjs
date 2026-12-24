@@ -15,7 +15,7 @@ const local=file=>data(file,fs.readFileSync('public/'+file))
 css=css.replaceAll('url(../rush.png)','var(--hero)').replaceAll('../title.ttf',local('title.ttf'))
 const script=output.find(f=>f.type==='chunk').code.replaceAll('./sky.png',local('sky.png')).replaceAll('</script','<\\/script')
 const score=[...catalog.songs.map(song=>song.file),catalog.finish].map(local)
-const sfxFiles=['sfx/ui-hover.wav','sfx/ui-click.wav','sfx/ui-confirm.wav','sfx/boost-rise.mp3','sfx/impact-low.mp3']
+const sfxFiles=['sfx/ui-hover.wav','sfx/ui-click.wav','sfx/ui-confirm.wav','sfx/boost-rise.mp3','sfx/impact-low.mp3','sfx/engine-motocross.mp3','sfx/engine-accel.mp3','sfx/car-passby.mp3','sfx/race-swoosh.mp3']
 const sfx=Object.fromEntries(sfxFiles.map(file=>[path.basename(file),local(file)]))
 // A data URL this large exceeds Chromium's limit on CSS custom properties.
 const cover=fs.readFileSync('public/rush.png').toString('base64')

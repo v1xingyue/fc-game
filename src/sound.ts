@@ -39,6 +39,8 @@ class Mixer{
  private samples:Record<string,Promise<AudioBuffer|undefined>|undefined>={}
  private fade?:GainNode
  private turbo!:Layer
+ private recorded?:Layer
+ private recordedLoad?:Promise<void>
  private player?:AudioBufferSourceNode
  private playing=-1
  private generation=0
@@ -65,6 +67,17 @@ class Mixer{
    source.buffer=b;source.playbackRate.value=rate;gain.gain.value=volume
    source.connect(gain).connect(this.fx);source.start(a.currentTime+delay)
   })
+ }
+ private loadRecordedEngine(){
+  const a=this.ctx;if(!a||this.recorded||this.recordedLoad)return
+  const url=window.rallySfx?.['engine-motocross.mp3']??'./sfx/engine-motocross.mp3'
+  this.recordedLoad=fetch(url).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(buffer=>{
+   if(this.ctx!==a)return
+   const source=a.createBufferSource(),gain=a.createGain(),filter=a.createBiquadFilter()
+   source.buffer=buffer;source.loop=true;filter.type='lowpass';filter.frequency.value=900;filter.Q.value=.7
+   source.connect(filter).connect(gain).connect(this.fx);gain.gain.value=0;source.start(0)
+   this.recorded={source,gain,filter}
+  }).catch(()=>undefined)
  }
  unlock(){
   if(!window.AudioContext)return
@@ -99,6 +112,7 @@ class Mixer{
   this.wind=this.loop(this.noise,'lowpass',310,.5)
   this.rain=this.loop(this.noise,'bandpass',3200,.48)
   this.turbo=this.loop(this.noise,'bandpass',2000,1.7)
+  this.loadRecordedEngine()
   this.pause(false)
  }
  private loop(buffer:AudioBuffer,type:BiquadFilterType,hz:number,q:number){
@@ -123,6 +137,7 @@ class Mixer{
  async playScore(offset=0,finish=false,index=0){
   const a=this.ctx;if(!a)return
   const id=++this.generation,i=finish?songs.length:index
+  if(finish)this.sample('car-passby.mp3',.18,.86)
   // Leave the vocal track playing under the slow-motion finish, then fade it out.
   if(finish&&catalog.songs[this.playing]?.fadeAtFinish&&this.player&&this.fade){
    this.player.loop=false
@@ -150,6 +165,7 @@ class Mixer{
  }
  ignite(){
   this.sample('boost-rise.mp3',.2,.86)
+  this.sample('race-swoosh.mp3',.13,1.08,.08)
   this.burst(169,41,.65,.44);this.burst(340,2750,.93,.6,0,true)
   this.burst(207,572,.46,.067,.09)
  }
@@ -176,6 +192,7 @@ class Mixer{
   }
  }
  tick(go=false){
+  if(go)this.sample('engine-accel.mp3',.12,.92)
   this.burst(go?880:554,go?880:554,go?.54:.23,.19)
   this.burst(go?1320:830,go?1320:830,.28,.074,.018)
  }
@@ -219,6 +236,11 @@ class Mixer{
   this.target(this.motor.source.playbackRate,.52+rpm*1.51+Math.sin(t*27)*.013,.047)
   this.target(this.motor.filter.frequency,270+rpm*950+(throttle?650:0),.043)
   this.target(this.motor.gain.gain,(.106+rpm*.134+(throttle?.205:0))*(shift?.48:rolling?.32:1))
+  if(this.recorded){
+   this.target(this.recorded.source.playbackRate,.68+rpm*.58+(throttle?.08:0),.08)
+   this.target(this.recorded.filter.frequency,420+rpm*2100+(throttle?520:0),.1)
+   this.target(this.recorded.gain.gain,(.025+rpm*.11+(throttle?.075:0))*(rolling?.35:1),.08)
+  }
   const roadTone=surface==='gravel'?420:surface==='rail'?190:275
   const roadLevel=surface==='gravel'?speed*.38:surface==='rail'?speed*.2:speed*.3
   this.target(this.road.gain.gain,aloft?0:roadLevel+slide*(surface==='gravel'?.012:.007))
