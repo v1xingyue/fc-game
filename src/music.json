@@ -2,6 +2,7 @@
   "songs": [
     {"title":"夜赛高速","file":"music/race-night-drive-full.wav","gain":0.82,"credit":"APEX RALLY · Sound 原创器乐","loopStart":0,"loopEnd":120},
     {"title":"砂石拉力","file":"music/gravel-rally-tension-full.wav","gain":0.78,"credit":"APEX RALLY · Sound 原创器乐","loopStart":0,"loopEnd":120},
+    {"title":"山巅脉冲","file":"music/mountain-pulse-rally.wav","gain":0.76,"credit":"APEX RALLY · Sound 原创器乐","loopStart":0,"loopEnd":120,"blend":0.24},
     {"title":"永远不回头","file":"never-look-back.mp3","optional":true,"fadeAtFinish":true,"gain":0.65,"loopStart":114.25703,"loopEnd":272.65971,"blend":0.24,"credit":"张雨生等 · 经典合唱版"},
     {"title":"红线脉冲","file":"redline.mp3","gain":0.89,"loopStart":10,"credit":"APEX RALLY"},
     {"title":"越过风口","file":"over-the-pass.mp3","gain":1,"loopStart":10,"credit":"APEX RALLY"}
