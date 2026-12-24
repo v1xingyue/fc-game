@@ -10,7 +10,7 @@ const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 try{
  const page=await browser.newPage({viewport:{width:1000,height:670},hasTouch:true})
  const errors=[]
- page.on('pageerror',e=>errors.push(e.message))
+ page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
  const offline=process.argv.includes('offline')
  if(offline)await page.context().setOffline(true)
  await page.goto(offline?new URL('../dist/Apex-Rally.html',import.meta.url).href:'http://127.0.0.1:5173',{waitUntil:'networkidle'})
@@ -21,8 +21,13 @@ try{
   await page.screenshot({path:'/tmp/fc-'+label+'.jpg',quality:90})
  }
  const buttons=page.locator('.picker button')
- await press('ArrowRight','ArrowRight','Enter')
- await page.locator('.studio canvas').waitFor()
+ const openGarage=async()=>{
+  await page.getByRole('button',{name:'车库',exact:true}).click()
+  const garage=page.getByRole('dialog',{name:'车库'})
+  await garage.waitFor()
+  await garage.locator('.studio canvas').waitFor()
+ }
+ await openGarage()
  assert.equal(await buttons.count(),vehicles.length)
  for(const v of vehicles){
   assert.match(await page.locator('.spec').innerText(),new RegExp(v.name))
@@ -39,7 +44,7 @@ try{
  }
  await press('Escape')
  for(const v of vehicles){
-  await press('Enter')
+  await openGarage()
   await buttons.filter({hasText:v.name}).tap()
   assert.equal(await page.evaluate(()=>localStorage.getItem('apex-vehicle')),v.number)
   await selectSnowRidge(page)
@@ -50,7 +55,7 @@ try{
   assert.equal(await page.locator('#hood stop').nth(1).getAttribute('stop-color'),v.paint)
   await press('c')
   assert.equal(await page.locator('.wheel text').textContent(),'#'+v.number)
-  await press('c','Escape','ArrowDown','ArrowDown','ArrowDown','Enter','ArrowRight','ArrowRight')
+  await press('c','Escape','ArrowDown','ArrowDown','ArrowDown','Enter')
   console.log('PASS',v.number,v.name)
  }
  await page.reload({waitUntil:'networkidle'})
