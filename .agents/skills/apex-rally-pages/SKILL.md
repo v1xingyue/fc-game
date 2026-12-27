@@ -29,6 +29,7 @@ Pages API 的构建 commit 应对应 gh-pages 的发布提交。站点 version.t
 
 修改 Android 外壳或发布工作流时，检查 android/app/build.gradle、AppUpdater.java、UpdatePolicy.java 和 scripts/android-release.mjs。正式更新频道是 Pages 网址下的 downloads/android-update.json，网页与 APK 使用同一份测试后的资源；APK 必须排除单文件 Apex-Rally.html，避免重复打包。
 
+- CI 出现 sdkmanager: command not found 时，先检查 SDK 初始化与 PATH；使用 android-actions/setup-android 显式初始化，再安装 Platform 36 和 Build Tools 36.0.0，不依赖托管运行器的预装路径。本机 SDK 可用不能证明 CI 环境已就绪，修正后需重跑 Android job 验证。
 - main 发布需四个签名 Secrets：ANDROID_KEYSTORE_BASE64、ANDROID_KEYSTORE_PASSWORD、ANDROID_KEY_ALIAS、ANDROID_KEY_PASSWORD。复用原密钥，不能每次生成新密钥；.android-signing/ 是忽略提交的本地备份，禁止暂存或上传到公开 artifact。PR 和未发布的 Fork 只构建禁用更新频道的 debug 包。
 - 发布清单绑定 APK 的 SHA-256、大小、版本号、包名和证书摘要。生成前检查线上清单的签名连续性及递增版本；同一源码重跑同一版本可通过，不同源码不能复用版本。部署完成后同时核对 version.txt 与清单 commit，勿把 gh-pages 自己的哈希当源码版本。
 - 用实际 JDK 21 运行 ./gradlew assembleRelease testReleaseUnitTest lintRelease（在 android/，签名和频道环境变量见 README）。npm test 覆盖清单生成和签名/版本连续性；原生单元测试覆盖更新策略。用 SDK apksigner verify 验证产物，再检查 APK 的 assets/public/ 资源及 NOTICES.txt。Android job 限时 30 分钟，下载超时先查失败依赖，不要直接更换签名或跳过校验。
