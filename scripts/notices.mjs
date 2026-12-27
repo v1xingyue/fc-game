@@ -31,6 +31,14 @@ export function notices(){
    }
    const entries=['APEX RALLY · https://github.com/v1xingyue/fc-game',
     read('CREDITS.md'),read('public/title-license.txt'),read('public/barlow-license.txt')]
+   // Native Capacitor code is bundled by Gradle rather than Rollup.
+   for(const name of ['@capacitor/core','@capacitor/android']){
+    const dir=join('node_modules',name)
+    const {version}=JSON.parse(read(join(dir,'package.json')))
+    entries.push(`${name}@${version}\n${read(join(dir,'LICENSE'))}`)
+   }
+   entries.push('Android native dependencies: AndroidX (The Android Open Source Project), Kotlin (JetBrains), Apache Cordova (The Apache Software Foundation).\n'+
+    read('licenses/cordova-android-NOTICE.txt')+'\n'+read('licenses/apache-2.0.txt'))
    if(existsSync('LICENSE'))entries.splice(1,0,read('LICENSE'))
    for(const [label,dir] of [...packages].sort()){
     if(label.startsWith('@fontsource/barlow-condensed@'))continue

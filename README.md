@@ -2,7 +2,7 @@
 
 一款可在浏览器运行的 3D 拉力计时游戏。从五台原创赛车中选一台，挑战雪岭天路、五条城市赛道或高空特技轨道。支持键盘、触屏和断网游玩。
 
-[在线开赛](https://v1xingyue.github.io/fc-game/) · [单文件离线版](https://v1xingyue.github.io/fc-game/Apex-Rally.html) · [参与开发](CONTRIBUTING.md) · [游戏制作路线图](https://v1xingyue.github.io/fc-game/roadmap/) · [反馈问题](https://github.com/v1xingyue/fc-game/issues/new/choose) · [资源署名](CREDITS.md)
+[在线开赛](https://v1xingyue.github.io/fc-game/) · [单文件离线版](https://v1xingyue.github.io/fc-game/Apex-Rally.html) · [Android APK](https://v1xingyue.github.io/fc-game/downloads/Apex-Rally.apk) · [参与开发](CONTRIBUTING.md) · [游戏制作路线图](https://v1xingyue.github.io/fc-game/roadmap/) · [反馈问题](https://github.com/v1xingyue/fc-game/issues/new/choose) · [资源署名](CREDITS.md)
 
 [![GitHub Actions](https://github.com/v1xingyue/fc-game/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/v1xingyue/fc-game/actions/workflows/pages.yml)
 
@@ -147,9 +147,34 @@ npm run build:offline
 
 网页入口位于 dist/index.html，需用 HTTP 服务打开。独立离线入口为 dist/Apex-Rally.html，可双击运行。
 
+### Android APK
+
+APK 用 Capacitor 8 将网页、字体、音乐和音效打包到应用内，安装后可断网游玩。默认横屏，支持触屏操作，切到后台时暂停比赛。需要 Android 7.0 及以上，以及支持 WebGL 2 的 Android System WebView；实际流畅度取决于设备 GPU。Android 16 的大屏设备可能按系统规则忽略横屏锁定。
+
+每次 CI 检查通过后会构建 APK。在 [Actions](https://github.com/v1xingyue/fc-game/actions/workflows/pages.yml) 打开成功的运行，下载 Artifacts 中的 **Apex-Rally-Android**，解压后安装；该产物保留 30 天，下载需登录 GitHub。主分支使用固定密钥签名的 release 包，部署完成后也可从上方「Android APK」直接下载，无需 GitHub 登录，并可用[校验文件](https://v1xingyue.github.io/fc-game/downloads/Apex-Rally.apk.sha256)核对 SHA-256。PR 和未启用部署的 Fork 生成 debug 测试包，不接入正式更新频道。首次接入须等工作流成功发布后链接才可用。
+
+首次安装时需允许浏览器或文件管理器「安装未知应用」。应用每次冷启动会在后台读取[更新清单](https://v1xingyue.github.io/fc-game/downloads/android-update.json)，发现新版后提示版本、说明和下载大小。选择「下载并更新」后，可随时取消下载；文件大小、SHA-256、包名、版本号和签名全部校验通过后才会交给系统安装。Android 8.0+ 首次应用内更新需要允许「巅峰飞驰」安装此来源的应用，返回后继续系统确认。没有静默安装，也不会在后台强制弹出安装界面。断网或检查失败不影响游玩，稍后可重新启动应用重试。
+
+同一固定签名的覆盖更新通常保留成绩和设置。此前的 debug 测试包使用另一签名，切换到首个正式签名版本时需卸载重装，卸载会清除存档；APK 与浏览器的存档相互独立。更新器拒绝降级、更换签名和跨 HTTPS 来源的下载或重定向。清单指向以版本号和文件哈希命名的 APK，避免新清单误取 CDN 缓存的旧包；上方下载链接始终指向最新版。
+
+**Android signing setup**：发布仓库需在 Settings → Secrets and variables → Actions 配置 `ANDROID_KEYSTORE_BASE64`（专用 JKS 文件的 Base64）、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD` 四个 Secrets。例如将密钥编码后直接传入 GitHub：`base64 < /path/to/release.jks | gh secret set ANDROID_KEYSTORE_BASE64`；其他值可用 `gh secret set SECRET_NAME` 安全输入。请备份原密钥、别名和密码，后续发布复用同一套，不能每次重建。`.android-signing/` 是忽略提交的本地备份目录；不得将其中内容提交或作为公开 artifact 上传。Fork 独立发布时还需按贡献指南配置 Pages。
+
+本地构建需额外安装 JDK 21、Android SDK Platform 36 和 Build Tools 36.0.0，设置 `JAVA_HOME` 和 `ANDROID_HOME` 后运行：
+
+```sh
+pnpm install --frozen-lockfile
+npm run build:android
+```
+
+输出为 `android/app/build/outputs/apk/debug/app-debug.apk`。已有网页构建时可用 `pnpm run android:sync` 同步资源，再在 `android/` 运行 `./gradlew assembleDebug testDebugUnitTest lintDebug`。正式构建还需设置 `ANDROID_KEYSTORE_PATH`（JKS 路径）、上面三项密码/别名环境变量、`ANDROID_UPDATE_URL`（Pages 网址下的 `downloads/android-update.json`）、递增的 `ANDROID_VERSION_CODE` 和展示用的 `ANDROID_VERSION_NAME`，然后运行 `./gradlew assembleRelease testReleaseUnitTest lintRelease`。正式输出为 `android/app/build/outputs/apk/release/app-release.apk`，缺少固定签名时构建会报错。
+
+请在干净构建后同步，避免将单文件离线 HTML 重复打入 APK；CI 自动排除该文件。Android 工程和 Gradle Wrapper 纳入版本管理，网页资源和本机 SDK 路径由同步过程生成，不提交。更新策略有 JVM 单元测试，但未知来源授权、取消安装、覆盖安装后存档保留及后台恢复仍需 Android 真机验收。
+
 ## 部署
 
 向 `main` 提交 PR 或推送代码时，[GitHub Actions](https://github.com/v1xingyue/fc-game/actions/workflows/pages.yml) 会检查类型，构建网页和单文件离线版，并用 Chromium 测试漂移、超增压、触屏操作和离线音乐播放。
+
+网页检查通过后，Android job 使用同一份已测试资源构建 APK，运行更新策略测试和 Android Lint。主分支按工作流运行编号递增版本号，从 GitHub API 读取 Pages 地址并嵌入更新频道，生成与 APK 字节和签名绑定的 `android-update.json`。发布前比对线上清单，签名变化、版本倒退或同版本对应不同源码时拒绝发布；同一提交重跑同一编号允许通过。部署等待 APK 构建成功，将 APK、校验文件和清单一并发布到 `downloads/`，核对网页及清单对应的源码提交。缺失签名 Secrets 时发布失败，不会退回临时签名或发布空清单；Android job 最长运行 30 分钟。
 
 PR 和未启用部署的 Fork 只运行检查。主仓库推送到 `main` 或在 Actions 中选择 `main` 手动运行时，全部检查通过后，工作流将 `dist/` 同步到 `gh-pages` 分支根目录并请求构建。[GitHub Pages](https://v1xingyue.github.io/fc-game/) 的发布来源为 `gh-pages` 的 `/ (root)`。日常开发在功能分支进行，发布分支由工作流维护。Fork 独立部署见[贡献指南](CONTRIBUTING.md)。[version.txt](https://v1xingyue.github.io/fc-game/version.txt) 记录线上版本对应的源码提交。
 

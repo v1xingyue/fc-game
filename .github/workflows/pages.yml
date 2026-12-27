@@ -50,14 +50,146 @@ jobs:
       - name: Test offline build
         run: pnpm run test:offline
       - uses: actions/upload-artifact@v7
+        with:
+          name: android-web
+          path: |
+            dist/
+            !dist/Apex-Rally.html
+            !dist/roadmap/
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@v7
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (!github.event.repository.fork || vars.DEPLOY_PAGES == 'true')
         with:
           name: site
           path: dist
           retention-days: 1
 
-  deploy:
+  android:
     needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pages: read
+    env:
+      ANDROID_VERSION_CODE: ${{ github.run_number }}
+      ANDROID_VERSION_NAME: 0.1.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.14.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with:
+          name: android-web
+          path: dist
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - run: pnpm run android:sync
+      - name: Configure stable release signing and update channel
+        id: release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (!github.event.repository.fork || vars.DEPLOY_PAGES == 'true')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing repository signing secret: $name (see README Android signing setup)"
+              exit 1
+            fi
+          done
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/apex-rally-signing.jks"
+          site=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)
+          echo "ANDROID_UPDATE_URL=${site%/}/downloads/android-update.json" >> "$GITHUB_ENV"
+          echo 'enabled=true' >> "$GITHUB_OUTPUT"
+      - name: Build and test signed release APK
+        if: steps.release.outputs.enabled == 'true'
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/apex-rally-signing.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        working-directory: android
+        run: ./gradlew --no-daemon assembleRelease testReleaseUnitTest lintRelease
+      - name: Build and test PR or fork APK
+        if: steps.release.outputs.enabled != 'true'
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug
+      - name: Verify APK signature and offline resources
+        id: apk
+        env:
+          SIGNED_RELEASE: ${{ steps.release.outputs.enabled }}
+        run: |
+          if [ "$SIGNED_RELEASE" = 'true' ]; then
+            apk=android/app/build/outputs/apk/release/app-release.apk
+          else
+            apk=android/app/build/outputs/apk/debug/app-debug.apk
+          fi
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"
+          signer=$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          [[ "$signer" =~ ^[a-f0-9]{64}$ ]]
+          echo "path=$apk" >> "$GITHUB_OUTPUT"
+          echo "signer=$signer" >> "$GITHUB_OUTPUT"
+          APK_PATH="$apk" python3 - <<'PY'
+          import os
+          from zipfile import ZipFile
+          with ZipFile(os.environ['APK_PATH']) as apk:
+              names = set(apk.namelist())
+              for resource in ['index.html', 'NOTICES.txt', 'title.ttf', 'redline.mp3', 'sfx/ui-click.wav']:
+                  assert 'assets/public/' + resource in names, f'Missing offline resource: {resource}'
+              assert 'assets/public/Apex-Rally.html' not in names, 'Duplicate offline HTML in APK'
+          PY
+      - name: Publish signed APK and update manifest
+        if: steps.release.outputs.enabled == 'true'
+        env:
+          ANDROID_SIGNER_SHA256: ${{ steps.apk.outputs.signer }}
+        run: |
+          previous="$RUNNER_TEMP/android-previous.json"
+          status=$(curl -sS --max-time 20 -o "$previous" -w '%{http_code}' "$ANDROID_UPDATE_URL?run=$GITHUB_RUN_ID")
+          case "$status" in
+            200) export ANDROID_PREVIOUS_MANIFEST="$previous" ;;
+            404) ;; # First publication of this update channel.
+            *) echo "::error::Could not verify the previous Android release (HTTP $status)"; exit 1 ;;
+          esac
+          node scripts/android-release.mjs '${{ steps.apk.outputs.path }}' apk
+      - name: Prepare test APK download
+        if: steps.release.outputs.enabled != 'true'
+        run: |
+          mkdir -p apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk apk/Apex-Rally-android-test.apk
+          cd apk
+          sha256sum Apex-Rally-android-test.apk > Apex-Rally-android-test.apk.sha256
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Apex-Rally-Android
+          path: apk/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Link APK in build summary
+        run: |
+          echo '### Android APK' >> "$GITHUB_STEP_SUMMARY"
+          echo '在本次运行的 Artifacts 中下载 **Apex-Rally-Android**，解压后安装 APK。需要 Android 7.0+、支持 WebGL 2 的 Android System WebView。主分支使用固定签名，启动时检查新版并提示下载安装；系统仍需用户确认。PR/Fork 测试包不接入更新频道。' >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: [build, android]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (!github.event.repository.fork || vars.DEPLOY_PAGES == 'true')
     runs-on: ubuntu-latest
     permissions:
@@ -72,9 +204,14 @@ jobs:
         with:
           name: site
           path: dist
+      - uses: actions/download-artifact@v8
+        with:
+          name: Apex-Rally-Android
+          path: dist/downloads
       - name: Publish tested files to gh-pages
         run: |
           test -s dist/index.html && test -s dist/Apex-Rally.html || exit 1
+          test -s dist/downloads/Apex-Rally.apk && test -s dist/downloads/android-update.json || exit 1
           touch dist/.nojekyll
           echo "$GITHUB_SHA" > dist/version.txt
           rsync -a --delete --exclude='.git' dist/ site/
@@ -107,7 +244,9 @@ jobs:
           site=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)
           for attempt in {1..30}; do
             if curl -fsS --max-time 10 "${site%/}/version.txt?run=$GITHUB_RUN_ID-$attempt" | grep -Fxq "$GITHUB_SHA"; then
-              exit 0
+              if curl -fsS --max-time 10 "${site%/}/downloads/android-update.json?run=$GITHUB_RUN_ID-$attempt" | node --input-type=module -e 'let text=""; for await (const chunk of process.stdin) text+=chunk; process.exit(JSON.parse(text).commit===process.env.GITHUB_SHA ? 0 : 1)'; then
+                exit 0
+              fi
             fi
             sleep 10
           done

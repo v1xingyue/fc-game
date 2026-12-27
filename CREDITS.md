@@ -28,6 +28,7 @@
 - 标题字体 Ma Shan Zheng 和数字字体 Barlow Condensed 均按 SIL Open Font License 1.1 分发。完整条款在 public/title-license.txt 和 public/barlow-license.txt。
 - 网页构建输出 NOTICES.txt，单文件 HTML 的 notices 模板包含相应声明。React Three Fiber 8.18.0 的 npm 包未附许可文本，仓库从 https://github.com/pmndrs/react-three-fiber/blob/v8.18.0/LICENSE 保留该版本的 MIT 许可。
 - UI UX Pro Max 的本地检索脚本和数据采用 MIT 许可，见 .agents/skills/ui-ux-pro-max/LICENSE。它们仅用于开发。
+- Android 外壳使用 [Capacitor 8](https://github.com/ionic-team/capacitor)（Ionic，MIT），版本由 pnpm-lock.yaml 锁定。其 core 与 android 许可随 NOTICES.txt 打入 APK。AndroidX（Android Open Source Project）、Kotlin（JetBrains）和 Apache Cordova（Apache Software Foundation）采用 Apache 2.0；许可全文及 Cordova 14.0.1 NOTICE 保存在 licenses/，来源分别为 https://www.apache.org/licenses/LICENSE-2.0.txt 和 https://github.com/apache/cordova-android/blob/rel/14.0.1/NOTICE ，同样打入 NOTICES.txt。应用图标和启动图目前沿用 Capacitor 工程模板。
 - 可选录音 public/never-look-back.mp3 不随项目提供。项目不授予其使用或再分发权。公开发布前请使用干净的工作区。
 
 新增素材时，请记录路径、作者、来源、许可、改动及署名方式。保留第三方许可和所需声明。

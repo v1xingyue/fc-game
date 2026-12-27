@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.v1xingyue.apexrally",
+  "appName": "巅峰飞驰",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#101822",
+    "allowMixedContent": false
+  }
+}
