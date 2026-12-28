@@ -91,7 +91,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: android-actions/setup-android@v4.0.4
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6.5.0
       - run: pnpm install --frozen-lockfile
       - uses: actions/download-artifact@v8
         with:
