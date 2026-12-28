@@ -13,6 +13,11 @@ header{top:5.4%}
 .logo span{margin-left:.16em}
 .logo svg{color:var(--accent);width:1.96em;margin-right:.35em}
 .tools{gap:14px}
+.apk-download{position:fixed;top:calc(5.4vh + 58px);right:var(--edge);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #ff875799;border-radius:24px;background:#0d1721dc;color:#ffb590;font-size:14px;font-weight:650;text-decoration:none;white-space:nowrap;pointer-events:auto}
+.apk-download:hover{background:#482617;color:white;border-color:#ffb590}
+.apk-download:focus-visible{outline:2px solid #ffb590;outline-offset:4px}
+@media(max-aspect-ratio:6/5){.apk-download{top:auto;bottom:31%;left:50%;right:auto;transform:translateX(-50%)}}
+@media(max-height:540px) and (orientation:landscape){.apk-download{top:calc(5.4vh + 44px);font-size:13px}}
 .icon{width:46px;height:46px;border:1px solid #ffffff61;background:#0d151e63;backdrop-filter:blur(9px);border-radius:50%}
 .icon svg{width:21px}
 .icon:hover,.secondary:hover,.touch button:active{background:#ffffff3a;border-color:white}

@@ -151,6 +151,8 @@ npm run build:offline
 
 APK 用 Capacitor 8 将网页、字体、音乐和音效打包到应用内，安装后可断网游玩。默认横屏，支持触屏操作，切到后台时暂停比赛。需要 Android 7.0 及以上，以及支持 WebGL 2 的 Android System WebView；实际流畅度取决于设备 GPU。Android 16 的大屏设备可能按系统规则忽略横屏锁定。
 
+游戏主菜单提供「下载 Android APK」链接，桌面端位于右上方工具栏下方，手机竖屏位于开赛按钮上方；支持鼠标、触屏和键盘确认，指向最新正式包。
+
 每次 CI 检查通过后会构建 APK。在 [Actions](https://github.com/v1xingyue/fc-game/actions/workflows/pages.yml) 打开成功的运行，下载 Artifacts 中的 **Apex-Rally-Android**，解压后安装；该产物保留 30 天，下载需登录 GitHub。主分支使用固定密钥签名的 release 包，部署完成后也可从上方「Android APK」直接下载，无需 GitHub 登录，并可用[校验文件](https://v1xingyue.github.io/fc-game/downloads/Apex-Rally.apk.sha256)核对 SHA-256。PR 和未启用部署的 Fork 生成 debug 测试包，不接入正式更新频道。首次接入须等工作流成功发布后链接才可用。
 
 首次安装时需允许浏览器或文件管理器「安装未知应用」。应用每次冷启动会在后台读取[更新清单](https://v1xingyue.github.io/fc-game/downloads/android-update.json)，发现新版后提示版本、说明和下载大小。选择「下载并更新」后，可随时取消下载；文件大小、SHA-256、包名、版本号和签名全部校验通过后才会交给系统安装。Android 8.0+ 首次应用内更新需要允许「巅峰飞驰」安装此来源的应用，返回后继续系统确认。没有静默安装，也不会在后台强制弹出安装界面。断网或检查失败不影响游玩，稍后可重新启动应用重试。

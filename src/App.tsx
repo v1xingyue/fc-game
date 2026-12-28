@@ -1,6 +1,6 @@
 import {useLayoutEffect,useRef,useState,useEffect,Suspense,lazy,type ReactNode} from 'react'
 import {createRoot} from 'react-dom/client'
-import {Warehouse,Zap,SkipForward,Volume2,VolumeX,Maximize,Minimize,Trophy,FlagTriangleRight,Gamepad2,X,Camera,Pause,Sunset,CloudLightning,CloudSun,Snowflake,Music2,Music4,MountainSnow,ArrowUp,ArrowDown,ChevronLeft,ChevronRight,ArrowUpRight,ArrowUpLeft,RotateCcw,House,Play,Route,ChevronsRight} from 'lucide-react'
+import {Warehouse,Zap,SkipForward,Volume2,VolumeX,Maximize,Minimize,Trophy,FlagTriangleRight,Gamepad2,X,Camera,Pause,Sunset,CloudLightning,CloudSun,Snowflake,Music2,Music4,MountainSnow,ArrowUp,ArrowDown,ChevronLeft,ChevronRight,ArrowUpRight,ArrowUpLeft,RotateCcw,House,Play,Route,ChevronsRight,Download} from 'lucide-react'
 import {songs,trackCredit,sound} from './sound'
 import {boostDuration} from './handling'
 import {focusMenu,navigate} from './navigation'
@@ -132,7 +132,9 @@ function quickStart(){
 function MainMenu(){
  const {best,vehicle,stage}=useGame()
  return <div className="home" data-menu>
- <header><Logo/><div className="tools" data-row><TrackSwitch/><Display/></div></header>
+ <header><Logo/><div className="tools" data-row><TrackSwitch/><Display/>
+  <a className="apk-download" href="https://v1xingyue.github.io/fc-game/downloads/Apex-Rally.apk" download="Apex-Rally.apk" target="_blank" rel="noopener noreferrer"><Download size={18} aria-hidden="true"/>下载 Android APK</a>
+ </div></header>
  <main>
   <div className="title">
    <h1>巅峰飞驰</h1>

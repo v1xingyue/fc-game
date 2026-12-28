@@ -1,11 +1,12 @@
 // Each horizontal group is one row. Standalone controls form a vertical list.
-function reveal(target:HTMLButtonElement){
+type MenuControl=HTMLButtonElement|HTMLAnchorElement
+function reveal(target:MenuControl){
  target.focus({preventScroll:true})
  target.scrollIntoView({block:'nearest',inline:'nearest'})
 }
 function controls(){
  const scope=document.querySelector('[role="dialog"]')??document.querySelector('[data-menu]')
- return Array.from(scope?.querySelectorAll<HTMLButtonElement>('button:enabled')??[])
+ return Array.from(scope?.querySelectorAll<MenuControl>('button:enabled,a[href]')??[])
   .filter(button=>button.tabIndex>=0&&button.getClientRects().length)
 }
 export function focusMenu(preferred?:HTMLElement|null){
@@ -34,7 +35,7 @@ export function navigate(e:KeyboardEvent){
    return true
   }
  }
- const rows=new Map<Element,HTMLButtonElement[]>()
+ const rows=new Map<Element,MenuControl[]>()
  for(const b of buttons){
   const row=b.closest('[data-row]')??b
   if(!rows.has(row))rows.set(row,[])
