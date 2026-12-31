@@ -1,5 +1,6 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
+import {stages} from '../src/stages.ts'
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 try{
  const p=await browser.newPage({viewport:{width:1080,height:680}})
@@ -164,7 +165,7 @@ try{
  })
  await press('Enter')
  await p.getByText('按住油门准备发车').waitFor()
- assert.match(await p.locator('.chrono').textContent(),/凌空回环/)
+ assert.match(await p.locator('.chrono').textContent(),new RegExp(stages.at(-1).road.sectors[0].name))
  assert.equal(await p.getByText('跳过开场').count(),0)
  assert.deepEqual(errors,[])
  console.log('PASS keyboard navigation and garage')
