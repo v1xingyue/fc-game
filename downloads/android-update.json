@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "packageName": "io.github.v1xingyue.apexrally",
-  "versionCode": 31,
-  "versionName": "0.1.31",
-  "apkUrl": "https://v1xingyue.github.io/fc-game/downloads/Apex-Rally-31-21be61233987.apk",
-  "sha256": "21be61233987a8dff337ccc1bd53d6890dedba1c2013fd845d41a01c073ad6c5",
-  "size": 34652164,
+  "versionCode": 33,
+  "versionName": "0.1.33",
+  "apkUrl": "https://v1xingyue.github.io/fc-game/downloads/Apex-Rally-33-7f769e0e7651.apk",
+  "sha256": "7f769e0e76510585b55abbb3af0ad248119f2a0fb01f23717ca5880bc6b70152",
+  "size": 34652884,
   "signerSha256": "ba4087f009ff99fa005c596bd2536301f0348c3a1528cb2f6df355858543e87e",
-  "notes": "更新至 6bda292，包含最新功能与问题修复。",
-  "commit": "6bda2921ca555379f1c76218242b2acc0ccb89cc",
-  "publishedAt": "2026-12-28T01:33:52.503Z"
+  "notes": "更新至 a1b2aac，包含最新功能与问题修复。",
+  "commit": "a1b2aac18c7f8ca1573c58c4e01791c579366651",
+  "publishedAt": "2026-12-31T07:42:26.715Z"
 }
