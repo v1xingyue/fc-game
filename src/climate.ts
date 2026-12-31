@@ -22,6 +22,10 @@ export function climate(d:number,dt:number,mode:Forecast,stage:Stage=stages[0]){
   const city=stage.cityStyle
   if(stage.road.frame){
    cloud=rain=band(2460,2750,2960,3220)
+  }else if(stage.id==='new-year-2027'){
+   rain=band(4850,5550,6750,7450)
+   snow=band(8880,9550,11120,11900)
+   cloud=band(4650,5350,7000,7650)+band(8700,9400,11350,12200)
   }else if(city){
    rain=city.rain?band(...city.rain):0
    cloud=rain

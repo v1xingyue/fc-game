@@ -1,4 +1,5 @@
 import {skyRail} from './coaster.ts'
+import {newYear2027} from './newYear.ts'
 import {mountain} from './road.ts'
 import {createRoad,type Road} from './route.ts'
 
@@ -168,6 +169,10 @@ export const stages:readonly Stage[]=[
  {
   id:'sky-rail',code:'SS 07',city:'特技',name:'凌空飞环',accent:'#48e9ff',
   description:'三座垂直回环，两次螺旋翻滚。大坡保持油门，镜头随轨道倒转。',road:skyRail()
+ },
+ {
+  id:'new-year-2027',code:'SS 08',city:'跨年',name:'2026→2027',accent:'#ffd166',
+  description:'循着 2026 终端与代码库足迹，从权限防线、67Ω 电路折返与全端爬坡驶向 2027 晨光。',road:newYear2027
  }
 ]
 export const stageById=(id:string|null)=>stages.find(stage=>stage.id===id)??stages[0]

@@ -100,3 +100,33 @@ test('sky rail keeps the deck, car and camera aligned through five inversions',a
   assert(Number.isFinite(road.slope(d)))
  }
 })
+
+test('new year 2027 concept stage has continuous 15 km geometry and ordered pace notes',async()=>{
+ const {stageById,recordKey}=await import('../src/stages.ts')
+ const stage=stageById('new-year-2027')
+ const {road}=stage
+ assert.equal(stage.code,'SS 08')
+ assert.equal(road.length,15000)
+ assert.equal(recordKey(stage),'apex-stage-new-year-2027-15000')
+ assert.equal(road.sectors.length,4)
+ assert(road.turns.length>=35)
+ for(const [index,sector] of road.sectors.entries()){
+  assert.equal(road.sectorAt(sector.at),index)
+  if(index)assert.equal(road.sectorAt(sector.at-.01),index-1)
+ }
+ let prior=road.point(0),min=prior.y,max=prior.y,maxGrade=0
+ for(let d=1;d<=road.length+100;d++){
+  const next=road.point(d)
+  assert(Math.abs(Math.hypot(next.x-prior.x,next.z-prior.z)-1)<1e-6,'gap at '+d)
+  assert(next.z<prior.z,'reverse at '+d)
+  min=Math.min(min,next.y);max=Math.max(max,next.y)
+  maxGrade=Math.max(maxGrade,Math.abs(Math.tan(road.slope(d))))
+  prior=next
+ }
+ assert(max-min>65&&maxGrade>.12&&maxGrade<.26,'grade bounds: '+(max-min)+' / '+maxGrade)
+ for(const [index,note] of road.notes.entries()){
+  assert(note.at>=0&&note.at<note.end&&note.end<=road.length,note.label+' @ '+note.at)
+  if(index)assert(road.notes[index-1].end<=note.at,note.label+' overlaps previous')
+ }
+ assert.equal(road.notes.at(-1).end,road.length)
+})
