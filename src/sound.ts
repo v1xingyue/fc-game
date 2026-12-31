@@ -219,6 +219,12 @@ class Mixer{
  airborne(){
   this.burst(980,1800,.28,.1,0,true,2.2)
  }
+ firework(){
+  if(!this.ctx)return
+  this.burst(135,38,.48,.22)
+  this.burst(1650,360,.36,.16,.01,true,1.4)
+  for(let i=0;i<5;i++)this.burst(2200+Math.random()*2400,900,.14,.065,.08+i*.055,true,5)
+ }
  landing(hard=false){
   this.sample('impact-low.mp3',hard?.28:.16,hard?.72:.9)
   this.burst(hard?92:150,hard?35:64,hard?.58:.34,hard?.48:.27)

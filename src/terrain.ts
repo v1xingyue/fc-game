@@ -3,7 +3,7 @@ import * as T from 'three'
 import type {Road} from './route'
 import type {Stage} from './stages'
 import {cityscape} from './cityscape'
-import {roadSurface} from './cityMaterials'
+import {newYearStyle,roadSurface} from './cityMaterials'
 
 let seed=107
 function random(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
@@ -55,10 +55,10 @@ function texture(road:boolean,ground?:string){
 type Pos=ReturnType<Road['point']>
 type Piece=[T.BufferGeometry,T.Material,T.Matrix4,T.Color]
 const white=new T.Color('white')
-function label(text:string,bg:string,w=1024,h=128){
+function label(text:string,bg:string,w=1024,h=128,fg='white'){
  const map=paint(w,h,c=>{
   c.fillStyle=bg;c.fillRect(0,0,w,h)
-  c.fillStyle='white';c.font='italic 1000 '+h*.74+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(text,w/2,h*.55,w*.92)
+  c.fillStyle=fg;c.font='italic 1000 '+h*.74+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(text,w/2,h*.55,w*.92)
  })
  return new T.MeshBasicMaterial({map,side:T.DoubleSide})
 }
@@ -86,7 +86,7 @@ function rockFace(){
 }
 export function buildTrack(sky:T.Texture,stage:Stage){
  const {heading,point,inTunnel,tunnels,onBridge,bridges,length,sectors,sectorAt}=stage.road
- const style=stage.cityStyle
+ const newYear=stage.id==='new-year-2027',style=stage.cityStyle??(newYear?newYearStyle:undefined)
  seed=107
  const world=new T.Group()
  const rock=rockFace()
@@ -96,11 +96,40 @@ export function buildTrack(sky:T.Texture,stage:Stage){
  const water=style?new T.MeshLambertMaterial({color:'#447c86',side:T.DoubleSide}):undefined
  const earth=new T.MeshLambertMaterial({map:texture(false,style?.ground),vertexColors:true,side:T.DoubleSide})
  const chevron=new T.MeshBasicMaterial({map:paint(128,128,c=>{
-  c.fillStyle='#ff5105';c.fillRect(0,0,128,128);c.fillStyle='white'
+  c.fillStyle=newYear?'#131b30':'#ff5105';c.fillRect(0,0,128,128);c.fillStyle=newYear?'#48e9ff':'white'
   c.beginPath();for(const [x,y] of [[12,0],[69,0],[119,64],[69,128],[12,128],[62,64]])c.lineTo(x,y)
   c.fill()
  }),side:T.DoubleSide})
- const banner=label('APEX   RALLY','#f74d12',768,180)
+ const banner=label(newYear?'2026  →  2027':'APEX   RALLY',newYear?'#b80d1e':'#f74d12',768,180,newYear?'#ffd166':'white')
+ const fuMat=newYear?new T.MeshBasicMaterial({map:paint(256,256,c=>{
+  c.fillStyle='#c8102e';c.fillRect(0,0,256,256)
+  c.strokeStyle='#ffd166';c.lineWidth=14;c.strokeRect(12,12,232,232)
+  c.fillStyle='#ffd166';c.font='900 162px sans-serif';c.textAlign='center';c.textBaseline='middle'
+  c.fillText('福',128,136)
+ }),side:T.DoubleSide}):undefined
+ const knotMat=newYear?new T.MeshBasicMaterial({map:paint(256,256,c=>{
+  c.clearRect(0,0,256,256)
+  c.strokeStyle='#ffd166';c.lineWidth=6;c.beginPath();c.arc(128,32,14,0,Math.PI*2);c.stroke()
+  c.save();c.translate(128,108);c.rotate(Math.PI/4)
+  c.fillStyle='#d91e18';c.fillRect(-44,-44,88,88)
+  c.strokeStyle='#ffd166';c.lineWidth=6;c.strokeRect(-44,-44,88,88)
+  c.strokeRect(-24,-24,48,48)
+  c.restore()
+  for(const x of [108,120,128,136,148]){
+   c.fillStyle=x===128?'#ffd166':'#d91e18';c.fillRect(x-3,170,6,74)
+  }
+ }),transparent:true,alphaTest:.15,side:T.DoubleSide}):undefined
+ const couplet=(text:string)=>new T.MeshBasicMaterial({map:paint(128,512,c=>{
+  c.fillStyle='#b80d1e';c.fillRect(0,0,128,512)
+  c.strokeStyle='#ffd166';c.lineWidth=8;c.strokeRect(8,8,112,496)
+  c.fillStyle='#ffd166';c.font='900 54px sans-serif';c.textAlign='center';c.textBaseline='middle'
+  ;[...text].forEach((ch,i)=>c.fillText(ch,64,54+i*64))
+ }),side:T.DoubleSide})
+ const couplets=newYear?[couplet('辞旧岁代码生花'),couplet('迎新年全速飞驰')]:undefined
+ const blessings=newYear?[
+  '新年快乐 · 2027','恭喜发财 · 好运连连','岁岁平安 · 阖家团圆','一帆风顺 · 前程似锦',
+  '福气满满 · 笑口常开','万象更新 · 全速奔赴','心想事成 · 步步高升','辞旧迎新 · 鸿运当头'
+ ].map(text=>label(text,'#b80d1e',1024,192,'#ffd166')):undefined
  const box=new T.BoxGeometry(),plane=new T.PlaneGeometry(),stone=new T.DodecahedronGeometry(1,0),pine=new T.ConeGeometry(1,1,7)
  const dummy=new T.Object3D()
  let list:Piece[]=[]
@@ -162,7 +191,28 @@ export function buildTrack(sky:T.Texture,stage:Stage){
    panels(geometry,water,group)
   }
   for(let s=start;s<start+160;s+=2){
-   if(!inTunnel(s))city?.landmark(s)
+   if(!inTunnel(s)){
+    city?.landmark(s)
+    // Overhead Spring Festival lantern & bunting canopy every 48m.
+    if(newYear&&s%48===0&&!onBridge(s)&&s>32&&s<length-32){
+     const a=heading(s),mid=point(s,0,6.6)
+     add(mid,a,14.2,.14,.14,'#ffd166',box,light)
+     for(const lx of [-4.8,-2.4,0,2.4,4.8]){
+      const lp=point(s,lx,5.75)
+      add(lp,a,.95,1.15,.95,'#e02424',box,light)
+      add(point(s,lx,6.38),a,.68,.16,.68,'#ffd166',box,light)
+      add(point(s,lx,5.12),a,.68,.16,.68,'#ffd166',box,light)
+      add(point(s,lx,4.55),a,.22,.95,.22,'#ffd166',box,light)
+     }
+     for(const bx of [-6,-3.6,-1.2,1.2,3.6,6]){
+      add(point(s,bx,6.28),a,.55,.55,.12,Math.abs(bx)%2.4<1?'#e02424':'#ffd166',box,light,Math.PI/4)
+     }
+     if(blessings&&s%384===0){
+      const idx=Math.floor(s/384)%blessings.length
+      add(point(s,0,7.85),a,13.6,2.1,.28,'#fff',box,blessings[idx])
+     }
+    }
+   }
    const a=heading(s),curvature=heading(s+8)-heading(s-8)
    const inside=inTunnel(s),zone=sectorAt(s)
    const forest=zone===1,ice=zone===2
@@ -235,6 +285,26 @@ export function buildTrack(sky:T.Texture,stage:Stage){
      add(at(7.47,3.1),a,3.92,.98,1,'#fff',plane,banner,-Math.PI/2)
      add(at(6.4,.29),a,.75,.9,2.2,s%24?'#f74d15':'#dad6c6')
     }
+    if(newYear&&s%(zone===3?16:24)===0){
+     const tall=s<64||s>length-140
+     // Large 5-6m roadside Spring Festival lantern pillars + giant Chinese knots.
+     add(at(6.9,tall?3.4:2.8),a,.28,tall?6.8:5.6,.28,'#8a1120')
+     add(at(6.6,tall?6.1:5.1),a,1.45,1.75,1.45,'#e02424',box,light)
+     add(at(6.6,tall?7.05:6.05),a,1.05,.24,1.05,'#ffd166',box,light)
+     add(at(6.6,tall?5.15:4.15),a,1.05,.24,1.05,'#ffd166',box,light)
+     if(knotMat)add(at(6.6,tall?3.7:2.9,s-.15),a,1.9,1.9,1,'#fff',plane,knotMat)
+     // Continuous large red-gold festive bunting along the guardrail.
+     for(let b=0;b<4;b++){
+      add(at(6.48,1.35,s+2+b*3.2),a,.14,.85,1.15,b%2===0?'#e02424':'#ffd166',box,light)
+     }
+     if(s%96===0&&sign===1&&fuMat){
+      add(at(9.5,4.2),a,4.4,4.4,.4,'#fff',box,fuMat,Math.PI/4)
+     }
+     if(s%240===120&&sign===-1&&blessings){
+      const idx=Math.floor(s/240)%blessings.length
+      add(at(9.8,4.6),a,7.4,1.8,.42,'#fff',box,blessings[idx])
+     }
+    }
     if(city){city.decorate(s,sign);continue}
     if(uphill&&random()<(forest?.23:.68)){
      const r=2+random()*5
@@ -275,12 +345,37 @@ export function buildTrack(sky:T.Texture,stage:Stage){
    mesh.position.set(x,y,z);g.add(mesh)
   }
   for(const sign of [-1,1]){
-   block(sign*(portal?10:6.46),3,0,portal?6:1,8,1.35,'#242630')
-   for(let j=0;j<3;j++)block(sign*6.44,j*.9+1,.716,1,.51,.1,'#fa4914')
+   block(sign*(portal?10:6.46),3,0,portal?6:1,8,1.35,newYear?'#8a1120':'#242630')
+   for(let j=0;j<3;j++)block(sign*6.44,j*.9+1,.716,1,.51,.1,newYear?(j%2?'#ffd166':'#e02424'):'#fa4914')
+   if(newYear&&!portal){
+    const cMesh=new T.Mesh(new T.PlaneGeometry(.92,3.8),couplets![sign<0?0:1])
+    cMesh.position.set(sign*6.44,3.7,.78);g.add(cMesh)
+    const fMesh=new T.Mesh(new T.PlaneGeometry(1.08,1.08),fuMat!)
+    fMesh.position.set(sign*6.44,6.33,.74);fMesh.rotation.z=Math.PI/4;g.add(fMesh)
+    const kMesh=new T.Mesh(new T.PlaneGeometry(1.15,1.15),knotMat!)
+    kMesh.position.set(sign*5.55,5.05,.7);g.add(kMesh)
+   }
+  }
+  if(newYear&&!portal){
+   for(let i=-5;i<=5;i++){
+    block(i*1.05,5.25,.66,.46,.32,.08,Math.abs(i)%2===0?'#e02424':'#ffd166')
+   }
   }
   block(0,6.33,0,portal?26:14,1.86,1.34,'#1c2632')
-  const title=portal?(style?'▲   TUNNEL':'▲   SUMMIT   PASS'):finish?'▧   FINISH   ▧':gate>0?sectors[gate].name:stage.name
-  const face=new T.Mesh(new T.PlaneGeometry(13.8,1.66),label(title,finish?'#f04a12':'#131e27'))
+  const title=portal?(style?'▲   TUNNEL':'▲   SUMMIT   PASS'):finish?(newYear?'▧  2027  FINISH  ▧':'▧   FINISH   ▧'):gate>0?sectors[gate].name:stage.name
+  const grandPrix=newYear&&!portal&&gate<0
+  const gateMat=grandPrix?new T.MeshBasicMaterial({map:paint(1024,128,c=>{
+   c.fillStyle='#0f1526';c.fillRect(0,0,1024,128)
+   const cols=10,rows=4,cw=240/cols,ch=128/rows
+   for(let r=0;r<rows;r++)for(let col=0;col<cols;col++){
+    c.fillStyle=(r+col)%2===0?'#fff7e2':'#141926'
+    c.fillRect(392+col*cw,r*ch,cw,ch)
+   }
+   c.font='italic 1000 92px sans-serif';c.textAlign='center';c.textBaseline='middle'
+   c.fillStyle='#ffd166';c.fillText('2026',196,68)
+   c.fillStyle='#48e9ff';c.fillText('2027',828,68)
+  }),side:T.DoubleSide}):label(title,finish?'#f04a12':'#131e27')
+  const face=new T.Mesh(new T.PlaneGeometry(13.8,1.66),gateMat)
   face.position.set(0,6.33,.68);g.add(face)
   if(!portal&&gate<0){
    const grid=new T.Group()

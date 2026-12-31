@@ -2,18 +2,21 @@ import * as T from 'three'
 import type {Stage} from './stages'
 
 export type CityStyle=NonNullable<Stage['cityStyle']>
+export type PanoramaStyle=CityStyle|{kind:'newyear',ground:string,asphalt:string,bridge:string}
+export const newYearStyle:PanoramaStyle={kind:'newyear',ground:'#1d2233',asphalt:'#262b3c',bridge:'#4a9eff'}
 export type Paint=(w:number,h:number,draw:(context:CanvasRenderingContext2D)=>void)=>T.CanvasTexture
 
 // The skyline sits at the same horizon sampled by makeSky and the distance fog.
 // Reuse the upper cloud band of the mountain sky for reflections and sky light.
-export function cityPanorama(style:CityStyle,clouds:HTMLImageElement,paint:Paint){
+export function cityPanorama(style:PanoramaStyle,clouds:HTMLImageElement,paint:Paint){
  const {kind}=style
  const [glow,ridge,water]={
   beijing:['#ffae63','#553c43','#776359'],
   shanghai:['#f4988f','#393958','#453c69'],
   guangzhou:['#ffcc79','#355550','#466961'],
   chongqing:['#ff8c52','#573646','#51404e'],
-  shenzhen:['#ffcb97','#255674','#316984']
+  shenzhen:['#ffcb97','#255674','#316984'],
+  newyear:['#4a63a8','#141932','#162447']
  }[kind]
  let seed=43
  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -28,12 +31,22 @@ export function cityPanorama(style:CityStyle,clouds:HTMLImageElement,paint:Paint
   c.fillStyle=sky;c.fillRect(0,0,w,horizon)
   const xSun=w*(kind==='shanghai'||kind==='chongqing'?.45:.64)
   const ySun=horizon-110
-  const sun=c.createRadialGradient(xSun,ySun,2,xSun,ySun,310)
-  sun.addColorStop(0,'#fffbd4');sun.addColorStop(.12,'#ffda87ad');sun.addColorStop(1,glow+'00')
-  c.globalCompositeOperation='screen'
-  c.fillStyle=sun;c.fillRect(0,0,w,horizon)
-  c.fillStyle='#fffad9';c.beginPath();c.arc(xSun,ySun,15,0,Math.PI*2);c.fill()
-  c.globalCompositeOperation='source-over'
+  if(kind!=='newyear'){
+   const sun=c.createRadialGradient(xSun,ySun,2,xSun,ySun,310)
+   sun.addColorStop(0,'#fffbd4');sun.addColorStop(.12,'#ffda87ad');sun.addColorStop(1,glow+'00')
+   c.globalCompositeOperation='screen'
+   c.fillStyle=sun;c.fillRect(0,0,w,horizon)
+   c.fillStyle='#fffad9';c.beginPath();c.arc(xSun,ySun,15,0,Math.PI*2);c.fill()
+   c.globalCompositeOperation='source-over'
+  }else{
+   c.fillStyle='#0b1024';c.globalAlpha=.72;c.fillRect(0,0,w,horizon);c.globalAlpha=1
+   for(let i=0;i<220;i++){
+    c.fillStyle=rand()<.35?'#ffd166':'#cfe7ff'
+    c.globalAlpha=.35+rand()*.65
+    c.fillRect(rand()*w,rand()*(horizon-40),1.5,1.5)
+   }
+   c.globalAlpha=1
+  }
   c.fillStyle=glow;c.fillRect(0,horizon,w,h-horizon)
   const mountain=kind==='chongqing'||kind==='beijing'
   for(let row=0;row<5;row++){

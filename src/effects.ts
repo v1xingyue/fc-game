@@ -2,16 +2,29 @@ import * as T from 'three'
 import {weather as w} from './climate'
 import {car as c,clamp} from './game'
 import type {Road} from './route'
+import {sound} from './sound'
 
-export const climateUniforms={atmosphere:{value:new T.Vector4()},bolt:{value:0},wxTime:{value:0}}
+export const climateUniforms={atmosphere:{value:new T.Vector4()},twilight:{value:new T.Vector2()},bolt:{value:0},wxTime:{value:0}}
 export const skyColor=`
  uniform vec4 atmosphere;
+ uniform vec2 twilight;
  uniform float bolt;
  uniform float wxTime;
  vec3 tintSky(vec3 col,vec3 ray){
    float snow=atmosphere.y,overcast=atmosphere.z;
    float y=clamp(ray.y+.3,0.,1.);
    float heightFog=1.-smoothstep(.03,.47,ray.y);
+   if(twilight.x>0.){
+     vec3 night=mix(vec3(.09,.12,.22),vec3(.025,.04,.1),smoothstep(-.04,.46,ray.y));
+     float spark=pow(max(0.,sin(ray.x*137.+ray.z*193.)*sin(ray.y*179.-ray.x*113.)),18.);
+     night+=vec3(1.,.86,.62)*spark*smoothstep(.16,.55,ray.y)*(.55+.45*sin(wxTime*2.7+ray.x*40.));
+     col=mix(col,night,twilight.x*.9);
+   }
+   if(twilight.y>0.){
+     float horizon=1.-smoothstep(-.03,.38,ray.y);
+     vec3 dawn=mix(vec3(.96,.48,.24),vec3(1.,.82,.45),smoothstep(.0,.22,ray.y));
+     col=mix(col,dawn,twilight.y*horizon*.72);
+   }
    vec3 mist=mix(vec3(.12,.18,.245),vec3(.53,.65,.77),snow);
    float light=dot(col,vec3(.27,.55,.18));
    vec3 cloudColor=vec3(.4,.58,.78)*(.03+light*.36);
@@ -149,24 +162,106 @@ function fragments({heading,point,elevation,length}:Road){
  }
  return {mesh,update}
 }
-export function sceneEffects(road:Road){
- const {heading,point}=road
+function festiveEffects(road:Road){
+ const {point,sectors,length}=road
+ const n=520,mesh=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({toneMapped:false}),n)
+ mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ const o=new T.Object3D(),palette=[0xffd166,0xff3b30,0x48e9ff,0xff85c0,0xff9f1c].map(v=>new T.Color(v))
+ const parts=Array.from({length:n},()=>({p:new T.Vector3(),v:new T.Vector3(),time:0,max:1,size:.4,kind:0}))
+ for(let i=0;i<n;i++)mesh.setColorAt(i,palette[i%palette.length])
+ if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
+ let slot=0,nextBurst=.08,nextFountain=0,nextFlake=0
+ function spawn(x:number,y:number,z:number,vx:number,vy:number,vz:number,life:number,size:number,kind:number,col:T.Color){
+  const p=parts[slot];mesh.setColorAt(slot,col);slot=(slot+1)%n
+  p.p.set(x,y,z);p.v.set(vx,vy,vz);p.time=life;p.max=life;p.size=size;p.kind=kind
+ }
+ function burst(side?:number){
+  sound.firework()
+  const s=side??(Math.random()<.5?-1:1)
+  const origin=point(c.d+95+Math.random()*135,s*(20+Math.random()*50),34+Math.random()*38)
+  const primary=palette[Math.floor(Math.random()*palette.length)],accent=palette[Math.floor(Math.random()*palette.length)]
+  for(let i=0;i<60;i++){
+   const theta=Math.random()*Math.PI*2,phi=Math.acos(2*Math.random()-1),speed=26+Math.random()*28
+   const vx=Math.sin(phi)*Math.cos(theta)*speed,vy=Math.cos(phi)*speed+6,vz=Math.sin(phi)*Math.sin(theta)*speed
+   spawn(origin.x,origin.y,origin.z,vx,vy,vz,1.45+Math.random()*.55,.68,0,i%3===0?accent:primary)
+  }
+ }
+ function update(dt:number,reset:boolean){
+  if(reset){nextBurst=.08;nextFountain=0;nextFlake=0;parts.forEach(p=>p.time=0)}
+  nextBurst-=dt
+  if(nextBurst<=0){
+   burst(-1)
+   if(Math.random()<.65||c.d>11250||c.d>=length)burst(1)
+   nextBurst=c.d>11250||c.d>=length?.42+Math.random()*.32:.78+Math.random()*.48
+  }
+  const nearGate=c.d<140||c.d>length-260||sectors.some(s=>Math.abs(c.d-s.at)<105)
+  nextFountain-=dt
+  if(nearGate&&nextFountain<=0){
+   nextFountain=.035
+   for(const side of [-1,1]){
+    const p=point(c.d+16+Math.random()*36,side*6.3,.35)
+    spawn(p.x,p.y,p.z,(Math.random()-.5)*3.4,14+Math.random()*10,(Math.random()-.5)*3.4,.95+Math.random()*.35,.28,1,palette[Math.random()<.65?0:4])
+   }
+  }
+  nextFlake-=dt
+  if(nextFlake<=0){
+   nextFlake=.022
+   const p=point(c.d+6+Math.random()*36,(Math.random()*2-1)*12,5.5+Math.random()*8)
+   spawn(p.x,p.y,p.z,(Math.random()-.5)*2.6,-2.2-Math.random()*1.8,(Math.random()-.5)*2.6,2.1,.42,2,palette[Math.random()<.5?0:1])
+  }
+  let dirty=false
+  parts.forEach((p,i)=>{
+   p.time-=dt
+   if(p.time>0){
+    dirty=true
+    if(p.kind===0){
+     p.v.multiplyScalar(Math.max(0,1-dt*1.15));p.v.y-=dt*9.5
+     p.p.addScaledVector(p.v,dt);o.position.copy(p.p)
+     const s=p.size*clamp(p.time/p.max*1.6)
+     o.scale.set(s,s,s*6.5);o.lookAt(p.p.x+p.v.x,p.p.y+p.v.y,p.p.z+p.v.z)
+    }else if(p.kind===1){
+     p.v.y-=dt*14;p.p.addScaledVector(p.v,dt);o.position.copy(p.p)
+     const s=p.size*clamp(p.time/p.max*2)
+     o.scale.set(s,s,s*4.5);o.lookAt(p.p.x+p.v.x,p.p.y+p.v.y,p.p.z+p.v.z)
+    }else{
+     p.p.addScaledVector(p.v,dt);o.position.copy(p.p)
+     const s=p.size*clamp(p.time*2)
+     o.scale.set(s,s*.18,s*1.3);o.rotation.set(p.time*6+i,p.time*9,p.time*5)
+    }
+   }else o.scale.setScalar(0)
+   o.updateMatrix();mesh.setMatrixAt(i,o.matrix)
+  })
+  if(dirty&&mesh.instanceColor)mesh.instanceColor.needsUpdate=true
+  mesh.instanceMatrix.needsUpdate=true
+ }
+ return {mesh,update}
+}
+export function sceneEffects(road:Road,newYear=false){
+ const {heading,point,length}=road
  const rain=precipitation(false),snow=precipitation(true),marks=trail(road),pieces=fragments(road)
+ const festive=newYear?festiveEffects(road):undefined
  const group=new T.Group()
  const beam=new T.PointLight(0xffda9f,0,23,1.6)
  group.add(rain,snow,marks.mesh,pieces.mesh,beam)
+ if(festive)group.add(festive.mesh)
  let last=-1
  function update(dt:number){
   const reset=c.d<last;last=c.d
   climateUniforms.atmosphere.value.set(w.rain,w.snow,w.fog,w.wet)
+  if(newYear){
+   const p=clamp(c.d/length)
+   const dawn=clamp((p-.68)/.29)
+   const night=clamp(.78+.18*Math.sin(p*Math.PI/.72)-dawn*.78)
+   climateUniforms.twilight.value.set(night,dawn*dawn*(3-2*dawn))
+  }else climateUniforms.twilight.value.set(0,0)
   climateUniforms.bolt.value=w.flash*w.rain
   climateUniforms.wxTime.value=w.clock
   rain.visible=w.rain>.015;snow.visible=w.snow>.015
   const a=heading(c.d)
   rain.material.uniforms.travel.value.set(Math.sin(a)*c.v,0,-Math.cos(a)*c.v)
   const p=point(c.d+7,c.x*.7,1.83)
-  beam.position.set(p.x,p.y,p.z);beam.intensity=w.tunnel?35:w.fog*6
-  marks.update(reset);pieces.update(dt,reset)
+  beam.position.set(p.x,p.y,p.z);beam.intensity=Math.max(w.tunnel?35:w.fog*6,climateUniforms.twilight.value.x*14)
+  marks.update(reset);pieces.update(dt,reset);festive?.update(dt,reset)
  }
  return {group,update}
 }

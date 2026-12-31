@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type {Road} from './route'
-import {facade,type CityStyle,type Paint} from './cityMaterials'
+import {facade,type PanoramaStyle,type Paint} from './cityMaterials'
 
 type Add=(p:ReturnType<Road['point']>,a:number,w:number,h:number,d:number,color:string,
  geometry?:T.BufferGeometry,material?:T.Material,roll?:number,pitch?:number)=>void
@@ -10,10 +10,11 @@ const sites={
  shanghai:[154,2760,4350,7590,9680,11840,14230],
  guangzhou:[150,3300,4170,5840,10810,12860,14600],
  chongqing:[110,1570,3460,5290,8500,11010,12300,14280],
- shenzhen:[160,2010,3920,7270,11720,13920,14760]
+ shenzhen:[160,2010,3920,7270,11720,13920,14760],
+ newyear:[110,2180,4120,6280,8620,11380,14840]
 }
 
-export function cityscape(style:CityStyle,road:Road,add:Add,random:()=>number,paint:Paint,rock:T.Material){
+export function cityscape(style:PanoramaStyle,road:Road,add:Add,random:()=>number,paint:Paint,rock:T.Material){
  const {kind}=style
  const round=new T.CylinderGeometry(1,1,1,12)
  const spire=new T.CylinderGeometry(.16,1,1,8)
@@ -55,7 +56,8 @@ export function cityscape(style:CityStyle,road:Road,add:Add,random:()=>number,pa
   shanghai:['#abc7e1','#ece1d0','#96adce'],
   guangzhou:['#ffe1b0','#f5ccab','#ece8c0'],
   chongqing:['#d49b78','#d4a790','#b6988f'],
-  shenzhen:['#93d7d2','#badfe8','#82c2ce']
+  shenzhen:['#93d7d2','#badfe8','#82c2ce'],
+  newyear:['#5b73a8','#7d92c4','#4b5a86']
  }[kind]
  const siteDistances=sites[kind]
  const {point,heading,sectorAt}=road
@@ -179,7 +181,13 @@ export function cityscape(style:CityStyle,road:Road,add:Add,random:()=>number,pa
    }
   }else{
    add(at(d,base+height+1.35),a,w*.64,2.6,depth*.63,'#647581')
-   add(at(d-w*.5,base+height*.5),a,.18,height,.14,kind==='shenzhen'?'#70fce6':'#ffd599',undefined,lamps)
+   add(at(d-w*.5,base+height*.5),a,.18,height,.14,kind==='shenzhen'?'#70fce6':kind==='newyear'?(s%24===0?'#ff3b30':'#ffd166'):'#ffd599',undefined,lamps)
+   if(kind==='newyear'){
+    // Large festive red-gold light bands on skyscraper facades.
+    add(at(d-w*.52,base+height*.62),a,.25,height*.22,depth*.72,s%48===0?'#e02424':'#ffd166',undefined,lamps)
+    add(at(d-w*.52,base+height*.34),a,.25,2.2,depth*.85,'#ffd166',undefined,lamps)
+    if(s%64===0)add(at(d,base+height+32),a,.65,64,.65,sign>0?'#48e9ff':'#ffd166',spire,lamps,sign*.26)
+   }
    if(s%48===0){
     const h=26+random()*54
     add(at(34,base+h*.5-6),a+.1,14,h+12,17,color,undefined,glass)
@@ -225,6 +233,15 @@ export function cityscape(style:CityStyle,road:Road,add:Add,random:()=>number,pa
     }
    }
    add(at(0,70),a,.44,19,.44,'#efd7cb',round)
+  }else if(kind==='newyear'){
+   add(at(0,25),a,9.6,54,9.6,'#8d7c6a',undefined,masonry)
+   add(at(0,52),a,10.6,1.1,10.6,'#ffd166',undefined,lamps)
+   add(at(0,58),a,7.6,12,7.6,'#1f2638',roof)
+   add(at(0,68),a,.55,14,.55,'#ffd166',spire,lamps)
+   // Illuminated New Year clock face near the top of the tower.
+   add(at(0,44,s-4.88),a,5.6,5.6,.3,'#fff7d4',round,lamps,0,Math.PI/2)
+   add(at(0,44.9,s-5.08),a,.28,2.1,.16,'#192030')
+   add(at(.75,44,s-5.08),a,1.7,.24,.16,'#192030')
   }else if(s>11400){
    // Port cranes on the run back to Yantian.
    for(const side of [-1,1]){

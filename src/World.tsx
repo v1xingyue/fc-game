@@ -6,7 +6,7 @@ import {car,step,useGame,clamp} from './game'
 import type {Road} from './route'
 import type {Stage} from './stages'
 import {buildTrack,paint} from './terrain'
-import {cityPanorama} from './cityMaterials'
+import {cityPanorama,newYearStyle} from './cityMaterials'
 import {createFleet,makeShadow} from './car'
 import {weather as w} from './climate'
 import {climateUniforms,sceneEffects,skyColor} from './effects'
@@ -94,10 +94,11 @@ function Scene({course}:{course:Stage}){
  const map=useLoader(T.TextureLoader,'./sky.png')
  const stage=useMemo(()=>{
   map.colorSpace=T.SRGBColorSpace
-  const panorama=course.cityStyle?cityPanorama(course.cityStyle,map.image,paint):map
+  const urban=course.cityStyle??(course.id==='new-year-2027'?newYearStyle:undefined)
+  const panorama=urban?cityPanorama(urban,map.image,paint):map
   const env=panorama.clone();env.mapping=T.EquirectangularReflectionMapping;env.needsUpdate=true
   const world=frame?skyTrack(course.road):buildTrack(panorama,course),racers=createFleet(env),sky=makeSky(panorama,!!frame),shadow=makeShadow(),dust=dustSystem(course.road)
-  const root=new T.Group(),effects=sceneEffects(course.road)
+  const root=new T.Group(),effects=sceneEffects(course.road,course.id==='new-year-2027')
   root.add(effects.group)
   const sun=new T.DirectionalLight(0xffd098,2.2);sun.position.set(38,31,-26)
   const fill=new T.HemisphereLight(0xfff0ed,0x988171,1.57)
@@ -129,15 +130,17 @@ function Scene({course}:{course:Stage}){
   const isDrive=phase==='race'||phase==='count'
   const inTunnel=w.tunnel
   stage.effects.update(elapsed)
-  sun.intensity=inTunnel?.26:2.14-w.fog*1.78+w.flash*1.5
-  fill.intensity=inTunnel?.63:1.7-.42*w.fog+w.flash*.86
-  fill.color.setRGB(1-w.fog*.52,.87-.21*w.fog,.85+w.fog*.1)
+  const night=climateUniforms.twilight.value.x,dawn=climateUniforms.twilight.value.y
+  sun.intensity=inTunnel?.26:(2.14-w.fog*1.78+w.flash*1.5)*(1-night*.68+dawn*.22)
+  sun.color.setRGB(1,dawn?.74:.816,dawn?.46:.596)
+  fill.intensity=inTunnel?.63:(1.7-.42*w.fog+w.flash*.86)*(1-night*.45+dawn*.14)
+  fill.color.setRGB((1-w.fog*.52)*(1-night*.42+dawn*.18),(.87-.21*w.fog)*(1-night*.34+dawn*.05),(.85+w.fog*.1)*(1+night*.12-dawn*.15))
   for(const piece of world.children){
    if(frame){
     piece.visible=!piece.name||Math.abs(Number(piece.name)-c.d)<1100
     continue
    }
-   const offset=Number(piece.name)-c.d;piece.visible=offset<(course.cityStyle?540:350)&&offset> -300
+   const offset=Number(piece.name)-c.d;piece.visible=offset<((course.cityStyle||course.id==='new-year-2027')?540:350)&&offset> -300
   }
   const shake=(Math.random()-.5)*(c.shake+c.v*.00073)
   const orientation=frame?.(c.d)
@@ -216,7 +219,7 @@ function Scene({course}:{course:Stage}){
     target.addScaledVector(up,-clamp(rise-.25,0,1.5))
    }else{
     const home=point(c.d,clamp(c.x-c.drift*1.4,-4.4,4.4))
-    const y=course.cityStyle?p.y-course.road.elevation(c.d-dist):Math.sin(pitch)*dist*.53
+    const y=(course.cityStyle||course.id==='new-year-2027')?p.y-course.road.elevation(c.d-dist):Math.sin(pitch)*dist*.53
     cam.position.set(home.x-Math.sin(a)*dist,p.y+2.98+c.v*.011+shake+c.air*.6-y,home.z+Math.cos(a)*dist)
     const focus=point(c.d+aim,c.x*.94)
     target.set(focus.x,focus.y+.24+c.air*.48+shake*.37+Math.sin(c.rolling*Math.PI)*1.56,focus.z)
